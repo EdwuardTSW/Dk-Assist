@@ -1,6 +1,7 @@
 using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
+using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -9,7 +10,12 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Cotizaciones.
     /// </summary>
-    public class CotizacionController(CotizacionService service, ClienteService clienteService, ProductoService productoService) : Controller
+    public class CotizacionController(
+        CotizacionService service,
+        ClienteService clienteService,
+        ProductoService productoService,
+        PedidoService pedidoService,
+        CotizacionPdfService pdfService) : Controller
     {
         /// <summary>Lista todas las cotizaciones.</summary>
         public async Task<IActionResult> Index()
@@ -49,6 +55,32 @@ namespace DkAssist.Presentation.Controllers
             await service.AgregarAsync(ToEntity(viewModel));
             TempData["Success"] = "Cotización creada correctamente";
             return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>Crea una cotización copiando los datos de un pedido existente.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CrearDesdePedido(int pedidoId)
+        {
+            var pedido = await pedidoService.ObtenerPorIdAsync(pedidoId);
+            if (pedido is null) return NotFound();
+
+            var cotizacion = await service.CrearDesdePedidoAsync(pedido);
+            TempData["Success"] = $"Cotización CO-{cotizacion.Id:0000} creada desde el pedido {pedido.Id}.";
+            return RedirectToAction(nameof(Details), new { id = cotizacion.Id });
+        }
+
+        /// <summary>Descarga una cotización en PDF.</summary>
+        public async Task<IActionResult> DescargarPdf(int id)
+        {
+            var cotizacion = await service.ObtenerPorIdAsync(id);
+            if (cotizacion is null) return NotFound();
+
+            var pdf = pdfService.Generar(cotizacion);
+            var cliente = string.IsNullOrWhiteSpace(cotizacion.Cliente?.Nombre)
+                ? "Cliente"
+                : cotizacion.Cliente.Nombre.Replace(' ', '_');
+            return File(pdf, "application/pdf", $"Cotizacion_{cliente}_CO-{cotizacion.Id:0000}.pdf");
         }
 
         /// <summary>Formulario de edición.</summary>

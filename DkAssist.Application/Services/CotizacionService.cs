@@ -21,6 +21,30 @@ namespace DkAssist.Application.Services
             return repo.AgregarAsync(cotizacion);
         }
 
+        /// <summary>Crea una cotización nueva copiando cliente, items y precios desde un pedido.</summary>
+        public async Task<Cotizacion> CrearDesdePedidoAsync(Pedido pedido)
+        {
+            var cotizacion = new Cotizacion
+            {
+                ClienteId = pedido.ClienteId,
+                Fecha = DateTime.UtcNow,
+                Vigencia = DateTime.UtcNow.AddDays(15),
+                Estado = "Vigente",
+                Notas = $"Cotización generada desde el pedido #{pedido.Id}. {pedido.Notas}".Trim(),
+                Items = pedido.Items.Select(i => new CotizacionItem
+                {
+                    ProductoId = i.ProductoId,
+                    Producto = i.Producto,
+                    Cantidad = i.Cantidad,
+                    PrecioUnitario = i.PrecioUnitario
+                }).ToList()
+            };
+
+            PrepararCotizacion(cotizacion);
+            await repo.AgregarAsync(cotizacion).ConfigureAwait(false);
+            return cotizacion;
+        }
+
         /// <summary>Calcula el total y actualiza una cotización existente.</summary>
         public Task ActualizarAsync(Cotizacion cotizacion)
         {

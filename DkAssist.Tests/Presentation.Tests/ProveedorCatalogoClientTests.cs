@@ -1,62 +1,85 @@
 using System.Net;
-using DkAssist.Presentation.Services;
+using DkAssist.Api.ExternalCatalogs;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 
 namespace DkAssist.Tests.Presentation.Tests;
 
 public class ProveedorCatalogoClientTests
 {
     [Fact]
-    public async Task ObtenerProductosAsync_CuandoFallaTemporalmente_ReintentaYDevuelveProductos()
+    public async Task FakeStore_ObtenerProductosAsync_CuandoRespondeOk_DevuelveProductosNormalizados()
     {
         var handler = new SecuenciaHttpMessageHandler(
-            new HttpResponseMessage(HttpStatusCode.InternalServerError),
             new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent("""
                 [{"id":1,"title":"Playera","price":199.5,"description":"Algodon","category":"ropa","image":"img.png"}]
                 """)
             });
-        var client = CrearClient(handler, maxRetries: 1);
+        var client = CrearFakeStoreClient(handler);
 
         var result = await client.ObtenerProductosAsync();
 
         Assert.False(result.UsandoFallback);
         Assert.Single(result.Productos);
-        Assert.Equal(2, handler.Intentos);
+        Assert.Equal("FakeStore API", result.Productos[0].Source);
+        Assert.Equal(1, handler.Intentos);
     }
 
     [Fact]
-    public async Task ObtenerProductosAsync_CuandoFallaTodosLosIntentos_DevuelveFallbackVacio()
+    public async Task FakeStore_ObtenerProductosAsync_CuandoFalla_DevuelveFallbackVacio()
     {
         var handler = new SecuenciaHttpMessageHandler(
-            new HttpResponseMessage(HttpStatusCode.InternalServerError),
+            new HttpResponseMessage(HttpStatusCode.ServiceUnavailable),
             new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
-        var client = CrearClient(handler, maxRetries: 1);
+        var client = CrearFakeStoreClient(handler);
 
         var result = await client.ObtenerProductosAsync();
 
         Assert.True(result.UsandoFallback);
-        Assert.Empty(result.Productos);
-        Assert.Equal("No se pudo conectar con el proveedor externo. Verifica tu conexión e intenta de nuevo.", result.MensajeError);
+        Assert.NotEmpty(result.Productos);
+        Assert.Equal("No se pudo actualizar FakeStore en este momento. Se muestra una selección guardada.", result.MensajeError);
         Assert.Equal(2, handler.Intentos);
     }
 
-    private static ProveedorCatalogoClient CrearClient(HttpMessageHandler handler, int maxRetries)
+    [Fact]
+    public async Task DummyJson_ObtenerProductosAsync_CuandoRespondeOk_DevuelveProductosNormalizados()
+    {
+        var handler = new SecuenciaHttpMessageHandler(
+            new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""
+                {"products":[{"id":7,"title":"Audifonos","price":89.99,"description":"Bluetooth","category":"electronics","thumbnail":"thumb.png"}]}
+                """)
+            });
+        var client = CrearDummyJsonClient(handler);
+
+        var result = await client.ObtenerProductosAsync();
+
+        Assert.False(result.UsandoFallback);
+        var producto = Assert.Single(result.Productos);
+        Assert.Equal("DummyJSON", producto.Source);
+        Assert.Equal("thumb.png", producto.Image);
+    }
+
+    private static FakeStoreCatalogClient CrearFakeStoreClient(HttpMessageHandler handler)
     {
         var httpClient = new HttpClient(handler)
         {
             BaseAddress = new Uri("https://fakestoreapi.com")
         };
-        var options = Options.Create(new ProveedorCatalogoOptions
-        {
-            ProductsPath = "/products",
-            TimeoutSeconds = 5,
-            MaxRetries = maxRetries
-        });
 
-        return new ProveedorCatalogoClient(httpClient, options, NullLogger<ProveedorCatalogoClient>.Instance);
+        return new FakeStoreCatalogClient(httpClient, NullLogger<FakeStoreCatalogClient>.Instance);
+    }
+
+    private static DummyJsonCatalogClient CrearDummyJsonClient(HttpMessageHandler handler)
+    {
+        var httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://dummyjson.com")
+        };
+
+        return new DummyJsonCatalogClient(httpClient, NullLogger<DummyJsonCatalogClient>.Instance);
     }
 
     private sealed class SecuenciaHttpMessageHandler(params HttpResponseMessage[] responses) : HttpMessageHandler

@@ -83,6 +83,10 @@ DkAssist.Presentation/logs/dkassist-logs.txt
 
 [`ADR-05-EdwuardChay-DkAssist-Patrones-GOF-y-Resiliencia.md`](docs/ADR-05-EdwuardChay-DkAssist-Patrones-GOF-y-Resiliencia.md)
 
+[`ADR-06-EdwuardChay-DkAssist-Diagrama-Contenedores.md`](docs/ADR-06-EdwuardChay-DkAssist-Diagrama-Contenedores.md)
+
+[`ADR-06-arquitectura-diagramas-c4.md`](docs/adr/ADR-06-arquitectura-diagramas-c4.md)
+
 ---
 
 Desarrollado por **Edwuard Chay**

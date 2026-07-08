@@ -3,6 +3,7 @@ using DkAssist.Application.Services;
 using DkAssist.Domain.Interfaces;
 using DkAssist.Infrastructure.Data;
 using DkAssist.Infrastructure.Repositories;
+using DkAssist.Presentation.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,6 +31,7 @@ builder.Services.AddScoped<CitaService>();
 builder.Services.AddScoped<IPagoRepository, PagoRepository>();
 builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<CotizacionPdfService>();
 
 var app = builder.Build();
 
