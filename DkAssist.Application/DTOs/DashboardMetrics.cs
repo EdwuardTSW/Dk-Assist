@@ -17,7 +17,7 @@ namespace DkAssist.Application.DTOs
     }
 
     /// <summary>
-    /// Total de pagos acumulado para un dia del mes actual.
+    /// Total de pagos acumulado para un dia del mes actual.-
     /// </summary>
     public class PagoDiarioMetric
     {
