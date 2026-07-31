@@ -1,0 +1,67 @@
+name: CI/CD - DkAssist
+
+on:
+  push:
+    branches:
+      - main
+      - PruebasCI
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "dkassist-deployment"
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: 🔍 Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Restaurar dependencias
+        run: dotnet restore DkAssist.slnx
+
+      - name: Compilar solución
+        run: dotnet build DkAssist.slnx --configuration Release --no-restore
+
+      - name: Ejecutar pruebas automatizadas
+        run: dotnet test DkAssist.slnx --configuration Release --no-build --verbosity normal
+
+  package:
+    name: 📦 Publish application package
+    runs-on: ubuntu-latest
+    needs: build-and-test
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publicar aplicación MVC
+        run: dotnet publish DkAssist.Presentation/DkAssist.Presentation.csproj --configuration Release --output publish
+
+      - name: Crear paquete para AWS
+        run: |
+          cd publish
+          zip -r ../DkAssist.zip .
+
+      - name: Guardar paquete
+        uses: actions/upload-artifact@v4
+        with:
+          name: DkAssist-package
+          path: DkAssist.zip
+          retention-days: 7
