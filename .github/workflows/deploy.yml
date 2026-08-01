@@ -43,6 +43,8 @@ jobs:
         run: dotnet build DkAssist.slnx --configuration Release --no-restore
 
       - name: Ejecutar pruebas automatizadas
+        env:
+          TZ: America/Merida
         run: dotnet test DkAssist.slnx --configuration Release --no-build --verbosity normal
 
   package:
