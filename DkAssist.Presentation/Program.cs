@@ -10,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddDkAssistExternalApis();
+builder.Services.AddSingleton(TimeProvider.System);
 
 builder.Services.AddDbContext<DkAssistDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));

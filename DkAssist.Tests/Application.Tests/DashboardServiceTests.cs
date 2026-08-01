@@ -11,7 +11,9 @@ public class DashboardServiceTests
     public async Task ObtenerMetricasAsync_ConDatosDeNegocio_CalculaKpisEsperados()
     {
         // Arrange
-        var now = DateTime.UtcNow;
+        var now = new DateTimeOffset(2026, 8, 1, 0, 0, 0, TimeSpan.Zero);
+        var timeProvider = new Mock<TimeProvider>();
+        timeProvider.Setup(provider => provider.GetUtcNow()).Returns(now);
         var clienteRepo = new Mock<IClienteRepository>();
         var pedidoRepo = new Mock<IPedidoRepository>();
         var cotizacionRepo = new Mock<ICotizacionRepository>();
@@ -21,8 +23,8 @@ public class DashboardServiceTests
 
         clienteRepo.Setup(r => r.ObtenerTodosAsync()).ReturnsAsync(
         [
-            new Cliente { FechaRegistro = now.AddDays(-2) },
-            new Cliente { FechaRegistro = now.AddMonths(-2) }
+            new Cliente { FechaRegistro = now.UtcDateTime },
+            new Cliente { FechaRegistro = now.AddMonths(-2).UtcDateTime }
         ]);
         pedidoRepo.Setup(r => r.ObtenerTodosAsync()).ReturnsAsync(
         [
@@ -31,8 +33,8 @@ public class DashboardServiceTests
         ]);
         cotizacionRepo.Setup(r => r.ObtenerTodosAsync()).ReturnsAsync(
         [
-            new Cotizacion { Estado = "Vigente", Vigencia = now.AddDays(5), Total = 200m },
-            new Cotizacion { Estado = "Vencida", Vigencia = now.AddDays(-1), Total = 300m }
+            new Cotizacion { Estado = "Vigente", Vigencia = now.AddDays(5).UtcDateTime, Total = 200m },
+            new Cotizacion { Estado = "Vencida", Vigencia = now.AddDays(-1).UtcDateTime, Total = 300m }
         ]);
         productoRepo.Setup(r => r.ObtenerTodosAsync()).ReturnsAsync(
         [
@@ -41,13 +43,13 @@ public class DashboardServiceTests
         ]);
         citaRepo.Setup(r => r.ObtenerTodosAsync()).ReturnsAsync(
         [
-            new Cita { FechaHora = now.AddDays(3) },
-            new Cita { FechaHora = now.AddDays(10) }
+            new Cita { FechaHora = now.AddDays(3).UtcDateTime },
+            new Cita { FechaHora = now.AddDays(10).UtcDateTime }
         ]);
         pagoRepo.Setup(r => r.ObtenerTodosAsync()).ReturnsAsync(
         [
-            new Pago { Fecha = now.AddDays(-1), Monto = 70m },
-            new Pago { Fecha = now.AddMonths(-2), Monto = 50m }
+            new Pago { Fecha = now.UtcDateTime, Monto = 70m },
+            new Pago { Fecha = now.AddMonths(-2).UtcDateTime, Monto = 50m }
         ]);
         var service = new DashboardService(
             clienteRepo.Object,
@@ -55,7 +57,8 @@ public class DashboardServiceTests
             cotizacionRepo.Object,
             productoRepo.Object,
             citaRepo.Object,
-            pagoRepo.Object);
+            pagoRepo.Object,
+            timeProvider.Object);
 
         // Act
         var metrics = await service.ObtenerMetricasAsync();

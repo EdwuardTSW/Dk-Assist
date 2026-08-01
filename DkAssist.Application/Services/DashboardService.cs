@@ -12,7 +12,8 @@ namespace DkAssist.Application.Services
         ICotizacionRepository cotizacionRepo,
         IProductoRepository productoRepo,
         ICitaRepository citaRepo,
-        IPagoRepository pagoRepo)
+        IPagoRepository pagoRepo,
+        TimeProvider timeProvider)
     {
         private const int StockBajoThreshold = 5;
 
@@ -26,7 +27,7 @@ namespace DkAssist.Application.Services
             var citas = await citaRepo.ObtenerTodosAsync().ConfigureAwait(false);
             var pagos = await pagoRepo.ObtenerTodosAsync().ConfigureAwait(false);
 
-            var now = DateTime.UtcNow;
+            var now = timeProvider.GetUtcNow().UtcDateTime;
             var inicioMes = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
             var inicioMesAnterior = inicioMes.AddMonths(-1);
             var finSemana = now.AddDays(7);
