@@ -6,6 +6,8 @@ using DkAssist.Infrastructure.Repositories;
 using DkAssist.Presentation.Configuration;
 using DkAssist.Presentation.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Localization;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +59,13 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
+var supportedCultures = new[] { new CultureInfo("es-MX") };
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture("es-MX"),
+    SupportedCultures = supportedCultures,
+    SupportedUICultures = supportedCultures
+});
 app.MapStaticAssets();
 app.UseRouting();
 app.UseAuthorization();

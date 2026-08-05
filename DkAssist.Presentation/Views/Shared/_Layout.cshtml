@@ -10,7 +10,7 @@
     string? NavCurrent(string controller, string? action = null) => IsCurrent(controller, action) ? "page" : null;
 }
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,7 +20,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
-    <link rel="icon" type="image/png" href="~/images/brand/logo.png" />
+    <link rel="icon" type="image/png" href="~/images/brand/logo.png" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/DkAssist.Presentation.styles.css" asp-append-version="true" />
@@ -31,7 +31,7 @@
         <aside class="app-sidebar" aria-label="Navegación principal">
             <a class="app-brand" asp-area="" asp-controller="Dashboard" asp-action="Index" aria-label="DkAssist inicio">
                 <span class="app-brand-mark" aria-hidden="true">
-                    <img src="~/images/brand/logo.png" alt="" />
+                    <img src="~/images/brand/logo.png" alt="" asp-append-version="true" />
                 </span>
                 <span>
                     <span class="app-brand-name">DkAssist</span>

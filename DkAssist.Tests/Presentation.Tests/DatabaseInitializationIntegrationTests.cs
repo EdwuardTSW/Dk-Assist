@@ -85,6 +85,42 @@ public class DatabaseInitializationIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task MainModulesAndLogo_AreAvailableWithMexicanCurrencyFormatting()
+    {
+        var databasePath = CreateDatabasePath();
+
+        try
+        {
+            using var environmentVariables = SetDatabaseEnvironment(
+                "SQLite",
+                $"Data Source={databasePath};Pooling=False",
+                applyMigrations: true,
+                seedDemoData: true);
+            using var factory = CreateFactory("Development");
+            using var client = factory.CreateClient();
+
+            foreach (var path in new[] { "/", "/Cliente", "/Producto", "/Proveedor", "/Pedido", "/Cotizacion", "/MovimientoStock", "/Cita", "/Pago" })
+            {
+                var response = await client.GetAsync(path);
+                Assert.NotEqual(HttpStatusCode.NotFound, response.StatusCode);
+                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            }
+
+            var dashboard = await client.GetStringAsync("/");
+            var logo = await client.GetAsync("/images/brand/logo.png");
+
+            Assert.Contains("/images/brand/logo.png", dashboard);
+            Assert.Contains("$", dashboard);
+            Assert.DoesNotContain("¤", dashboard);
+            Assert.Equal(HttpStatusCode.OK, logo.StatusCode);
+        }
+        finally
+        {
+            await DeleteDatabaseAsync(databasePath);
+        }
+    }
+
     private static WebApplicationFactory<Program> CreateFactory(string environment)
     {
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment(environment));
