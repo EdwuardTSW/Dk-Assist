@@ -14,7 +14,7 @@ public sealed class EnvironmentConfigurationCollection;
 public class DatabaseInitializationIntegrationTests
 {
     [Fact]
-    public void Production_DefaultOptions_DoNotAttemptMigrations()
+    public async Task Production_DefaultOptions_DoNotAttemptMigrations_AndHealthIsAvailable()
     {
         using var environmentVariables = SetDatabaseEnvironment(
             "PostgreSQL",
@@ -22,7 +22,23 @@ public class DatabaseInitializationIntegrationTests
         using var factory = CreateFactory("Production");
         using var client = factory.CreateClient();
 
-        Assert.NotNull(client);
+        var response = await client.GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Health_ReturnsOkWithoutAccessingTheDatabase()
+    {
+        using var environmentVariables = SetDatabaseEnvironment(
+            "PostgreSQL",
+            "Host=127.0.0.1;Port=1;Database=dkassist_tests;Username=test;Password=test;Timeout=1");
+        using var factory = CreateFactory("Production");
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]

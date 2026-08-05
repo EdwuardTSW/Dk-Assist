@@ -61,6 +61,8 @@ app.MapStaticAssets();
 app.UseRouting();
 app.UseAuthorization();
 
+app.MapGet("/health", () => Results.Ok());
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Dashboard}/{action=Index}/{id?}")

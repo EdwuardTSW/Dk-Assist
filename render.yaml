@@ -1,0 +1,24 @@
+services:
+  - type: web
+    runtime: docker
+    name: dkassist
+    plan: free
+    region: ohio
+    branch: APostgres
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Database__Provider
+        value: PostgreSQL
+      - key: DatabaseInitialization__ApplyMigrations
+        value: "false"
+      - key: DatabaseInitialization__SeedDemoData
+        value: "false"
+      - key: BusinessTime__TimeZoneId
+        value: America/Merida
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
