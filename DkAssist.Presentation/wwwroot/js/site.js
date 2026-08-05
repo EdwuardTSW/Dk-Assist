@@ -74,5 +74,32 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         document.querySelectorAll(".items-container").forEach(setupItemRows);
+
+        const menuToggle = document.querySelector(".mobile-menu-toggle");
+        const sidebar = document.querySelector(".app-sidebar");
+        const backdrop = document.querySelector(".mobile-menu-backdrop");
+        if (!menuToggle || !sidebar || !backdrop) return;
+
+        function setMenu(open) {
+            sidebar.classList.toggle("is-open", open);
+            backdrop.classList.toggle("is-visible", open);
+            document.body.classList.toggle("mobile-menu-open", open);
+            menuToggle.setAttribute("aria-expanded", String(open));
+            menuToggle.setAttribute("aria-label", open ? "Cerrar menú de navegación" : "Abrir menú de navegación");
+        }
+
+        menuToggle.addEventListener("click", function () {
+            setMenu(!sidebar.classList.contains("is-open"));
+        });
+        backdrop.addEventListener("click", function () { setMenu(false); });
+        sidebar.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () { setMenu(false); });
+        });
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && sidebar.classList.contains("is-open")) {
+                setMenu(false);
+                menuToggle.focus();
+            }
+        });
     });
 })();

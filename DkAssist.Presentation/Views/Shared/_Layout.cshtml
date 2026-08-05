@@ -28,7 +28,13 @@
 <body>
     <a href="#main-content" class="visually-hidden-focusable">Saltar al contenido</a>
     <div class="app-shell">
-        <aside class="app-sidebar" aria-label="Navegación principal">
+        <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Abrir menú de navegación">
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+            <span aria-hidden="true"></span>
+        </button>
+        <div class="mobile-menu-backdrop" aria-hidden="true"></div>
+        <aside class="app-sidebar" id="primary-navigation" aria-label="Navegación principal">
             <a class="app-brand" asp-area="" asp-controller="Dashboard" asp-action="Index" aria-label="DkAssist inicio">
                 <span class="app-brand-mark" aria-hidden="true">
                     <img src="~/images/brand/logo.png" alt="" asp-append-version="true" />
@@ -39,7 +45,7 @@
                 </span>
             </a>
 
-            <nav class="app-nav">
+            <nav class="app-nav" aria-label="Módulos">
                 <ul>
                     <li><a class="@NavClass("Dashboard")" aria-current="@NavCurrent("Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index"><span class="app-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2" /><rect x="13" y="4" width="7" height="4" rx="2" /><rect x="13" y="10" width="7" height="10" rx="2" /><rect x="4" y="13" width="7" height="7" rx="2" /></svg></span>Inicio</a></li>
                     <li><a class="@NavClass("Cliente")" aria-current="@NavCurrent("Cliente")" asp-area="" asp-controller="Cliente" asp-action="Index"><span class="app-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-4 3.2-6 7-6s6.2 2 7 6" /></svg></span>Clientes</a></li>

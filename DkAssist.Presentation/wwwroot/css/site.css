@@ -149,6 +149,7 @@ html {
 
 body {
   margin-bottom: 0;
+  overflow-x: hidden;
 }
 
 .app-shell {
@@ -681,6 +682,188 @@ body {
   .dashboard-updated {
     justify-self: start;
     text-align: left;
+  }
+}
+
+.mobile-menu-toggle,
+.mobile-menu-backdrop {
+  display: none;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --mobile-header-height: 64px;
+  }
+
+  body.mobile-menu-open {
+    overflow: hidden;
+  }
+
+  .mobile-menu-toggle {
+    position: fixed;
+    z-index: 31;
+    top: 10px;
+    left: 10px;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    color: var(--card-foreground);
+    background: var(--sidebar);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mobile-menu-toggle span {
+    width: 19px;
+    height: 2px;
+    display: block;
+    background: currentColor;
+    border-radius: 2px;
+  }
+
+  .mobile-menu-toggle:focus-visible,
+  .app-sidebar a:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  .mobile-menu-backdrop {
+    position: fixed;
+    z-index: 19;
+    inset: 0;
+    display: block;
+    visibility: hidden;
+    background: rgba(0, 0, 0, 0.58);
+    opacity: 0;
+    transition: opacity 180ms ease, visibility 0s linear 180ms;
+  }
+
+  .mobile-menu-backdrop.is-visible {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 180ms ease;
+  }
+
+  .app-sidebar {
+    position: fixed;
+    z-index: 30;
+    inset: 0 auto 0 0;
+    width: min(86vw, 320px);
+    min-height: 100vh;
+    padding-top: 1.1rem;
+    overflow-y: auto;
+    border-right: 1px solid var(--sidebar-border);
+    border-bottom: 0;
+    transform: translateX(-105%);
+    transition: transform 180ms ease;
+  }
+
+  .app-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .app-nav ul {
+    grid-template-columns: 1fr;
+  }
+
+  .app-content {
+    margin-left: 0;
+    padding-top: var(--mobile-header-height);
+  }
+
+  .app-main {
+    width: 100%;
+    padding: 1rem;
+  }
+
+  .app-main > .d-flex.justify-content-end {
+    align-items: flex-end !important;
+    flex-wrap: wrap;
+    justify-content: flex-start !important;
+    margin-left: 3.35rem;
+  }
+
+  .dashboard-page {
+    gap: 1rem;
+  }
+
+  .dashboard-hero h1 {
+    font-size: clamp(1.8rem, 9vw, 2.35rem);
+  }
+
+  .kpi-grid,
+  .quick-actions-grid,
+  .external-catalog-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-card {
+    min-height: 0;
+    padding: 1.1rem;
+  }
+
+  .kpi-card strong {
+    overflow-wrap: anywhere;
+  }
+
+  .quick-actions-panel,
+  .payments-chart-card {
+    padding: 1rem;
+  }
+
+  .payments-chart-wrap {
+    min-height: 210px;
+    overflow-x: auto;
+  }
+
+  .payments-chart {
+    min-width: 520px;
+    height: 210px;
+  }
+
+  .table-responsive {
+    margin-right: -1rem;
+    padding-right: 1rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table-responsive .btn {
+    min-height: 40px;
+    margin: 0.12rem;
+  }
+
+  form[class*="col-"],
+  .card[class*="col-"] {
+    width: 100%;
+    max-width: none;
+  }
+
+  .row > [class*="col-"] {
+    margin-bottom: 0.75rem;
+  }
+
+  .items-container .item-row {
+    gap: 0.75rem;
+  }
+
+  form .btn,
+  .mt-3 .btn,
+  .d-flex .btn {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 
