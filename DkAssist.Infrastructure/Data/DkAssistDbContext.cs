@@ -45,6 +45,11 @@ namespace DkAssist.Infrastructure.Data
         /// <inheritdoc/>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            if (Database.IsNpgsql())
+            {
+                ConfigurePostgreSqlModel(modelBuilder);
+            }
+
             modelBuilder.Entity<ProductoCaracteristica>()
                 .HasOne(c => c.Producto)
                 .WithMany(p => p.Caracteristicas)
@@ -104,6 +109,25 @@ namespace DkAssist.Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(p => p.PedidoId)
                 .OnDelete(DeleteBehavior.Restrict);
+        }
+
+        private static void ConfigurePostgreSqlModel(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Producto>().Property(p => p.Precio).HasPrecision(18, 2);
+            modelBuilder.Entity<Pedido>().Property(p => p.Total).HasPrecision(18, 2);
+            modelBuilder.Entity<PedidoItem>().Property(p => p.PrecioUnitario).HasPrecision(18, 2);
+            modelBuilder.Entity<Cotizacion>().Property(p => p.Total).HasPrecision(18, 2);
+            modelBuilder.Entity<CotizacionItem>().Property(p => p.PrecioUnitario).HasPrecision(18, 2);
+            modelBuilder.Entity<Pago>().Property(p => p.Monto).HasPrecision(18, 2);
+
+            modelBuilder.Entity<Cliente>().Property(c => c.FechaRegistro).HasColumnType("timestamp with time zone");
+            modelBuilder.Entity<Pedido>().Property(p => p.Fecha).HasColumnType("timestamp with time zone");
+            modelBuilder.Entity<Pedido>().Property(p => p.FechaEntrega).HasColumnType("date");
+            modelBuilder.Entity<Cotizacion>().Property(c => c.Fecha).HasColumnType("timestamp with time zone");
+            modelBuilder.Entity<Cotizacion>().Property(c => c.Vigencia).HasColumnType("date");
+            modelBuilder.Entity<Cita>().Property(c => c.FechaHora).HasColumnType("timestamp with time zone");
+            modelBuilder.Entity<MovimientoStock>().Property(m => m.Fecha).HasColumnType("timestamp with time zone");
+            modelBuilder.Entity<Pago>().Property(p => p.Fecha).HasColumnType("timestamp with time zone");
         }
     }
 }

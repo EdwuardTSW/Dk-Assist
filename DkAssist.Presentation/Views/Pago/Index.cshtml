@@ -28,7 +28,7 @@ else
                         <td class="text-break">@pago.PedidoDescripcion</td>
                         <td>@pago.Monto.ToString("C")</td>
                         <td>@pago.Metodo</td>
-                        <td>@pago.Fecha.ToLocalTime().ToString("g")</td>
+                        <td>@pago.Fecha.ToString("g")</td>
                         <td class="text-break" translate="no">@pago.Referencia</td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@pago.Id" aria-label="Ver detalles del pago @pago.Id">Detalles</a>

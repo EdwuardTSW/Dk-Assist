@@ -15,7 +15,8 @@ namespace DkAssist.Presentation.Controllers
         ClienteService clienteService,
         ProductoService productoService,
         PedidoService pedidoService,
-        CotizacionPdfService pdfService) : Controller
+        CotizacionPdfService pdfService,
+        BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todas las cotizaciones.</summary>
         public async Task<IActionResult> Index()
@@ -52,7 +53,7 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.AgregarAsync(ToEntity(viewModel));
+            await service.AgregarAsync(ToEntity(viewModel, DateTime.UtcNow));
             TempData["Success"] = "Cotización creada correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -106,7 +107,10 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.ActualizarAsync(ToEntity(viewModel));
+            var existingCotizacion = await service.ObtenerPorIdAsync(id);
+            if (existingCotizacion is null) return NotFound();
+
+            await service.ActualizarAsync(ToEntity(viewModel, existingCotizacion.Fecha));
             TempData["Success"] = "Cotización actualizada correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -141,12 +145,12 @@ namespace DkAssist.Presentation.Controllers
             if (viewModel.Items.Count == 0) viewModel.Items.Add(new CotizacionItemViewModel());
         }
 
-        private static CotizacionViewModel ToViewModel(Cotizacion cotizacion) => new()
+        private CotizacionViewModel ToViewModel(Cotizacion cotizacion) => new()
         {
             Id = cotizacion.Id,
             ClienteId = cotizacion.ClienteId,
             ClienteNombre = cotizacion.Cliente?.Nombre ?? string.Empty,
-            Fecha = cotizacion.Fecha,
+            Fecha = businessTimeService.ToBusinessTime(cotizacion.Fecha),
             Vigencia = cotizacion.Vigencia,
             Estado = cotizacion.Estado,
             Total = cotizacion.Total,
@@ -161,12 +165,12 @@ namespace DkAssist.Presentation.Controllers
             }).ToList()
         };
 
-        private static Cotizacion ToEntity(CotizacionViewModel viewModel) => new()
+        private static Cotizacion ToEntity(CotizacionViewModel viewModel, DateTime fecha) => new()
         {
             Id = viewModel.Id,
             ClienteId = viewModel.ClienteId,
-            Fecha = viewModel.Fecha == default ? DateTime.UtcNow : viewModel.Fecha,
-            Vigencia = viewModel.Vigencia == default ? DateTime.UtcNow.AddDays(15) : viewModel.Vigencia,
+            Fecha = fecha,
+            Vigencia = ToBusinessDate(viewModel.Vigencia),
             Estado = viewModel.Estado,
             Notas = viewModel.Notas,
             Items = viewModel.Items.Select(i => new CotizacionItem
@@ -177,5 +181,11 @@ namespace DkAssist.Presentation.Controllers
                 PrecioUnitario = i.PrecioUnitario
             }).ToList()
         };
+
+        private static DateTime ToBusinessDate(DateTime value)
+        {
+            var date = value == default ? DateTime.UtcNow.AddDays(15) : value;
+            return new DateTime(date.Year, date.Month, date.Day);
+        }
     }
 }

@@ -1,6 +1,7 @@
 using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
+using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Clientes.
     /// </summary>
-    public class ClienteController(ClienteService service) : Controller
+    public class ClienteController(ClienteService service, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los clientes.</summary>
         public async Task<IActionResult> Index()
@@ -37,7 +38,7 @@ namespace DkAssist.Presentation.Controllers
         {
             if (!ModelState.IsValid) return View(viewModel);
 
-            await service.AgregarAsync(ToEntity(viewModel));
+            await service.AgregarAsync(ToEntity(viewModel, DateTime.UtcNow));
             TempData["Success"] = "Cliente creado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -59,7 +60,10 @@ namespace DkAssist.Presentation.Controllers
             if (id != viewModel.Id) return BadRequest();
             if (!ModelState.IsValid) return View(viewModel);
 
-            await service.ActualizarAsync(ToEntity(viewModel));
+            var existingCliente = await service.ObtenerPorIdAsync(id);
+            if (existingCliente is null) return NotFound();
+
+            await service.ActualizarAsync(ToEntity(viewModel, existingCliente.FechaRegistro));
             TempData["Success"] = "Cliente actualizado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -91,24 +95,24 @@ namespace DkAssist.Presentation.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private static ClienteViewModel ToViewModel(Cliente cliente) => new()
+        private ClienteViewModel ToViewModel(Cliente cliente) => new()
         {
             Id = cliente.Id,
             Nombre = cliente.Nombre,
             Telefono = cliente.Telefono,
             Email = cliente.Email,
             Direccion = cliente.Direccion,
-            FechaRegistro = cliente.FechaRegistro
+            FechaRegistro = businessTimeService.ToBusinessTime(cliente.FechaRegistro)
         };
 
-        private static Cliente ToEntity(ClienteViewModel viewModel) => new()
+        private static Cliente ToEntity(ClienteViewModel viewModel, DateTime fechaRegistro) => new()
         {
             Id = viewModel.Id,
             Nombre = viewModel.Nombre,
             Telefono = viewModel.Telefono,
             Email = viewModel.Email,
             Direccion = viewModel.Direccion,
-            FechaRegistro = viewModel.FechaRegistro == default ? DateTime.UtcNow : viewModel.FechaRegistro
+            FechaRegistro = fechaRegistro
         };
     }
 }

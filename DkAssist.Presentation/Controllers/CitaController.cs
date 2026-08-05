@@ -1,6 +1,7 @@
 using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
+using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -9,7 +10,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Citas.
     /// </summary>
-    public class CitaController(CitaService service, ClienteService clienteService) : Controller
+    public class CitaController(CitaService service, ClienteService clienteService, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todas las citas.</summary>
         public async Task<IActionResult> Index()
@@ -30,7 +31,7 @@ namespace DkAssist.Presentation.Controllers
         /// <summary>Formulario de creación.</summary>
         public async Task<IActionResult> Create()
         {
-            var viewModel = new CitaViewModel { FechaHora = DateTime.UtcNow.AddDays(1) };
+            var viewModel = new CitaViewModel { FechaHora = businessTimeService.GetBusinessNow().AddDays(1) };
             await PopulateClientesAsync(viewModel);
             return View(viewModel);
         }
@@ -42,6 +43,13 @@ namespace DkAssist.Presentation.Controllers
         {
             if (!ModelState.IsValid)
             {
+                await PopulateClientesAsync(viewModel);
+                return View(viewModel);
+            }
+
+            if (!businessTimeService.IsFutureBusinessTime(viewModel.FechaHora))
+            {
+                ModelState.AddModelError(nameof(viewModel.FechaHora), "La fecha y hora debe ser futura");
                 await PopulateClientesAsync(viewModel);
                 return View(viewModel);
             }
@@ -70,6 +78,13 @@ namespace DkAssist.Presentation.Controllers
             if (id != viewModel.Id) return BadRequest();
             if (!ModelState.IsValid)
             {
+                await PopulateClientesAsync(viewModel);
+                return View(viewModel);
+            }
+
+            if (!businessTimeService.IsFutureBusinessTime(viewModel.FechaHora))
+            {
+                ModelState.AddModelError(nameof(viewModel.FechaHora), "La fecha y hora debe ser futura");
                 await PopulateClientesAsync(viewModel);
                 return View(viewModel);
             }
@@ -104,22 +119,22 @@ namespace DkAssist.Presentation.Controllers
             viewModel.Clientes = clientes.Select(c => new SelectListItem(c.Nombre, c.Id.ToString())).ToList();
         }
 
-        private static CitaViewModel ToViewModel(Cita cita) => new()
+        private CitaViewModel ToViewModel(Cita cita) => new()
         {
             Id = cita.Id,
             ClienteId = cita.ClienteId,
             ClienteNombre = cita.Cliente?.Nombre ?? string.Empty,
-            FechaHora = cita.FechaHora,
+            FechaHora = businessTimeService.ToBusinessTime(cita.FechaHora),
             Tipo = cita.Tipo,
             Notas = cita.Notas,
             Estado = cita.Estado
         };
 
-        private static Cita ToEntity(CitaViewModel viewModel) => new()
+        private Cita ToEntity(CitaViewModel viewModel) => new()
         {
             Id = viewModel.Id,
             ClienteId = viewModel.ClienteId,
-            FechaHora = viewModel.FechaHora,
+            FechaHora = businessTimeService.ToUtc(viewModel.FechaHora),
             Tipo = viewModel.Tipo,
             Notas = viewModel.Notas,
             Estado = viewModel.Estado

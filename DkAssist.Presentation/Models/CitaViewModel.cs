@@ -41,10 +41,11 @@ namespace DkAssist.Presentation.Models
         /// <inheritdoc/>
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
-            if (FechaHora <= DateTime.UtcNow)
+            if (FechaHora.Kind == DateTimeKind.Utc && FechaHora <= DateTime.UtcNow)
             {
                 yield return new ValidationResult("La fecha y hora debe ser futura", [nameof(FechaHora)]);
             }
         }
+
     }
 }

@@ -28,7 +28,7 @@ else
                         <td class="text-break">@movimiento.ProductoNombre</td>
                         <td>@movimiento.Tipo</td>
                         <td>@movimiento.Cantidad</td>
-                        <td>@movimiento.Fecha.ToLocalTime().ToString("g")</td>
+                        <td>@movimiento.Fecha.ToString("g")</td>
                         <td class="text-break">@movimiento.Motivo</td>
                         <td class="text-end">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@movimiento.Id" aria-label="Ver detalles del movimiento @movimiento.Id">Detalles</a>

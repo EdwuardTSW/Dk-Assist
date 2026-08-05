@@ -1,6 +1,7 @@
 using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
+using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Pedidos.
     /// </summary>
-    public class PedidoController(PedidoService service, ClienteService clienteService, ProductoService productoService) : Controller
+    public class PedidoController(PedidoService service, ClienteService clienteService, ProductoService productoService, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los pedidos.</summary>
         public async Task<IActionResult> Index()
@@ -47,7 +48,7 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.AgregarAsync(ToEntity(viewModel));
+            await service.AgregarAsync(ToEntity(viewModel, DateTime.UtcNow));
             TempData["Success"] = "Pedido creado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -75,7 +76,10 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.ActualizarAsync(ToEntity(viewModel));
+            var existingPedido = await service.ObtenerPorIdAsync(id);
+            if (existingPedido is null) return NotFound();
+
+            await service.ActualizarAsync(ToEntity(viewModel, existingPedido.Fecha));
             TempData["Success"] = "Pedido actualizado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -119,12 +123,12 @@ namespace DkAssist.Presentation.Controllers
             if (viewModel.Items.Count == 0) viewModel.Items.Add(new PedidoItemViewModel());
         }
 
-        private static PedidoViewModel ToViewModel(Pedido pedido) => new()
+        private PedidoViewModel ToViewModel(Pedido pedido) => new()
         {
             Id = pedido.Id,
             ClienteId = pedido.ClienteId,
             ClienteNombre = pedido.Cliente?.Nombre ?? string.Empty,
-            Fecha = pedido.Fecha,
+            Fecha = businessTimeService.ToBusinessTime(pedido.Fecha),
             FechaEntrega = pedido.FechaEntrega,
             Estado = pedido.Estado,
             Total = pedido.Total,
@@ -139,12 +143,12 @@ namespace DkAssist.Presentation.Controllers
             }).ToList()
         };
 
-        private static Pedido ToEntity(PedidoViewModel viewModel) => new()
+        private static Pedido ToEntity(PedidoViewModel viewModel, DateTime fecha) => new()
         {
             Id = viewModel.Id,
             ClienteId = viewModel.ClienteId,
-            Fecha = viewModel.Fecha == default ? DateTime.UtcNow : viewModel.Fecha,
-            FechaEntrega = viewModel.FechaEntrega,
+            Fecha = fecha,
+            FechaEntrega = ToBusinessDate(viewModel.FechaEntrega),
             Estado = viewModel.Estado,
             Notas = viewModel.Notas,
             Items = viewModel.Items.Select(i => new PedidoItem
@@ -155,5 +159,9 @@ namespace DkAssist.Presentation.Controllers
                 PrecioUnitario = i.PrecioUnitario
             }).ToList()
         };
+
+        private static DateTime? ToBusinessDate(DateTime? value) => value is { } date
+            ? new DateTime(date.Year, date.Month, date.Day)
+            : null;
     }
 }

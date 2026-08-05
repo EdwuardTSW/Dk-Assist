@@ -1,6 +1,7 @@
 using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
+using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -9,7 +10,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Pagos.
     /// </summary>
-    public class PagoController(PagoService service, PedidoService pedidoService) : Controller
+    public class PagoController(PagoService service, PedidoService pedidoService, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los pagos.</summary>
         public async Task<IActionResult> Index()
@@ -46,7 +47,7 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.AgregarAsync(ToEntity(viewModel));
+            await service.AgregarAsync(ToEntity(viewModel, DateTime.UtcNow));
             TempData["Success"] = "Pago registrado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -74,7 +75,10 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.ActualizarAsync(ToEntity(viewModel));
+            var existingPago = await service.ObtenerPorIdAsync(id);
+            if (existingPago is null) return NotFound();
+
+            await service.ActualizarAsync(ToEntity(viewModel, existingPago.Fecha));
             TempData["Success"] = "Pago actualizado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -106,24 +110,24 @@ namespace DkAssist.Presentation.Controllers
                 .ToList();
         }
 
-        private static PagoViewModel ToViewModel(Pago pago) => new()
+        private PagoViewModel ToViewModel(Pago pago) => new()
         {
             Id = pago.Id,
             PedidoId = pago.PedidoId,
             PedidoDescripcion = $"Pedido {pago.PedidoId} - {pago.Pedido?.Cliente?.Nombre ?? "Cliente"}",
             Monto = pago.Monto,
             Metodo = pago.Metodo,
-            Fecha = pago.Fecha,
+            Fecha = businessTimeService.ToBusinessTime(pago.Fecha),
             Referencia = pago.Referencia
         };
 
-        private static Pago ToEntity(PagoViewModel viewModel) => new()
+        private static Pago ToEntity(PagoViewModel viewModel, DateTime fecha) => new()
         {
             Id = viewModel.Id,
             PedidoId = viewModel.PedidoId,
             Monto = viewModel.Monto,
             Metodo = viewModel.Metodo,
-            Fecha = viewModel.Fecha == default ? DateTime.UtcNow : viewModel.Fecha,
+            Fecha = fecha,
             Referencia = viewModel.Referencia
         };
     }

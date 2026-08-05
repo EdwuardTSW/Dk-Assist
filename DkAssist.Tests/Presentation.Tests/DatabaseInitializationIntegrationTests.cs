@@ -2,61 +2,40 @@ using System.Net;
 using DkAssist.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DkAssist.Tests.Presentation.Tests;
 
+[CollectionDefinition("Environment configuration", DisableParallelization = true)]
+public sealed class EnvironmentConfigurationCollection;
+
+[Collection("Environment configuration")]
 public class DatabaseInitializationIntegrationTests
 {
     [Fact]
-    public async Task Production_DefaultOptions_DoNotMigrateOrSeed()
+    public void Production_DefaultOptions_DoNotAttemptMigrations()
     {
-        var databasePath = CreateDatabasePath();
-        File.Create(databasePath).Dispose();
+        using var environmentVariables = SetDatabaseEnvironment(
+            "PostgreSQL",
+            "Host=127.0.0.1;Port=1;Database=dkassist_tests;Username=test;Password=test;Timeout=1");
+        using var factory = CreateFactory("Production");
+        using var client = factory.CreateClient();
 
-        try
-        {
-            using (var factory = CreateFactory("Production", databasePath))
-            {
-                using var client = factory.CreateClient();
-
-                await using var connection = OpenDatabase(databasePath);
-                var tableCount = await ExecuteCountAsync(connection, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'");
-
-                Assert.Equal(0, tableCount);
-            }
-        }
-        finally
-        {
-            await DeleteDatabaseAsync(databasePath);
-        }
+        Assert.NotNull(client);
     }
 
     [Fact]
-    public async Task Production_DefaultOptions_DoNotSeedDemoData()
+    public void Production_SeedDemoDataConfigured_DoesNotConnectOrSeed()
     {
-        var databasePath = CreateDatabasePath();
-        File.Create(databasePath).Dispose();
+        using var environmentVariables = SetDatabaseEnvironment(
+            "PostgreSQL",
+            "Host=127.0.0.1;Port=1;Database=dkassist_tests;Username=test;Password=test;Timeout=1",
+            seedDemoData: true);
+        using var factory = CreateFactory("Production");
+        using var client = factory.CreateClient();
 
-        try
-        {
-            using (var factory = CreateFactory("Production", databasePath))
-            {
-                using var client = factory.CreateClient();
-
-                await using var connection = OpenDatabase(databasePath);
-                var demoClientCount = await ExecuteCountAsync(connection, "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'Clientes'");
-
-                Assert.Equal(0, demoClientCount);
-            }
-        }
-        finally
-        {
-            await DeleteDatabaseAsync(databasePath);
-        }
+        Assert.NotNull(client);
     }
 
     [Fact]
@@ -66,11 +45,12 @@ public class DatabaseInitializationIntegrationTests
 
         try
         {
-            using (var factory = CreateFactory(
-                "Development",
-                databasePath,
+            using var environmentVariables = SetDatabaseEnvironment(
+                "SQLite",
+                $"Data Source={databasePath};Pooling=False",
                 applyMigrations: true,
-                seedDemoData: true))
+                seedDemoData: true);
+            using (var factory = CreateFactory("Development"))
             {
                 using var client = factory.CreateClient();
 
@@ -89,49 +69,57 @@ public class DatabaseInitializationIntegrationTests
         }
     }
 
-    private static WebApplicationFactory<Program> CreateFactory(
-        string environment,
-        string databasePath,
+    private static WebApplicationFactory<Program> CreateFactory(string environment)
+    {
+        return new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseEnvironment(environment));
+    }
+
+    private static EnvironmentVariableScope SetDatabaseEnvironment(
+        string provider,
+        string connectionString,
         bool? applyMigrations = null,
         bool? seedDemoData = null)
     {
-        return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        var values = new Dictionary<string, string?>
         {
-            builder.UseEnvironment(environment);
-            builder.ConfigureAppConfiguration((_, configuration) =>
+            ["Database__Provider"] = provider,
+            ["ConnectionStrings__DefaultConnection"] = connectionString
+        };
+
+        if (applyMigrations.HasValue)
+        {
+            values["DatabaseInitialization__ApplyMigrations"] = applyMigrations.Value.ToString();
+        }
+
+        if (seedDemoData.HasValue)
+        {
+            values["DatabaseInitialization__SeedDemoData"] = seedDemoData.Value.ToString();
+        }
+
+        return new EnvironmentVariableScope(values);
+    }
+
+    private sealed class EnvironmentVariableScope : IDisposable
+    {
+        private readonly Dictionary<string, string?> originalValues;
+
+        public EnvironmentVariableScope(IReadOnlyDictionary<string, string?> values)
+        {
+            originalValues = values.Keys.ToDictionary(key => key, Environment.GetEnvironmentVariable);
+
+            foreach (var (key, value) in values)
             {
-                var settings = new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:DefaultConnection"] = $"Data Source={databasePath};Pooling=False"
-                };
+                Environment.SetEnvironmentVariable(key, value);
+            }
+        }
 
-                if (applyMigrations.HasValue)
-                {
-                    settings["DatabaseInitialization:ApplyMigrations"] = applyMigrations.Value.ToString();
-                }
-
-                if (seedDemoData.HasValue)
-                {
-                    settings["DatabaseInitialization:SeedDemoData"] = seedDemoData.Value.ToString();
-                }
-
-                configuration.AddInMemoryCollection(settings);
-            });
-        });
-    }
-
-    private static SqliteConnection OpenDatabase(string databasePath)
-    {
-        var connection = new SqliteConnection($"Data Source={databasePath};Mode=ReadWrite;Pooling=False");
-        connection.Open();
-        return connection;
-    }
-
-    private static async Task<long> ExecuteCountAsync(SqliteConnection connection, string commandText)
-    {
-        await using var command = connection.CreateCommand();
-        command.CommandText = commandText;
-        return (long)(await command.ExecuteScalarAsync())!;
+        public void Dispose()
+        {
+            foreach (var (key, value) in originalValues)
+            {
+                Environment.SetEnvironmentVariable(key, value);
+            }
+        }
     }
 
     private static string CreateDatabasePath()

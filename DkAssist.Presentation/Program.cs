@@ -14,9 +14,10 @@ builder.Services.AddDkAssistExternalApis();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<DatabaseInitializationOptions>(
     builder.Configuration.GetSection(DatabaseInitializationOptions.SectionName));
+builder.Services.Configure<BusinessTimeOptions>(
+    builder.Configuration.GetSection(BusinessTimeOptions.SectionName));
 
-builder.Services.AddDbContext<DkAssistDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDkAssistDatabase(builder.Configuration, builder.Environment);
 
 builder.Services.AddScoped<IClienteRepository, ClienteRepository>();
 builder.Services.AddScoped<ClienteService>();
@@ -37,6 +38,7 @@ builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CotizacionPdfService>();
 builder.Services.AddScoped<DatabaseInitializer>();
+builder.Services.AddSingleton<BusinessTimeService>();
 
 var app = builder.Build();
 

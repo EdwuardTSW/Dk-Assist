@@ -1,6 +1,7 @@
 using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
+using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -9,7 +10,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Inventario.
     /// </summary>
-    public class MovimientoStockController(MovimientoStockService service, ProductoService productoService) : Controller
+    public class MovimientoStockController(MovimientoStockService service, ProductoService productoService, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los movimientos de stock.</summary>
         public async Task<IActionResult> Index()
@@ -46,7 +47,7 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.AgregarAsync(ToEntity(viewModel));
+            await service.AgregarAsync(ToEntity(viewModel, DateTime.UtcNow));
             TempData["Success"] = "Movimiento de stock registrado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -74,7 +75,10 @@ namespace DkAssist.Presentation.Controllers
                 return View(viewModel);
             }
 
-            await service.ActualizarAsync(ToEntity(viewModel));
+            var existingMovimiento = await service.ObtenerPorIdAsync(id);
+            if (existingMovimiento is null) return NotFound();
+
+            await service.ActualizarAsync(ToEntity(viewModel, existingMovimiento.Fecha));
             TempData["Success"] = "Movimiento de stock actualizado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -104,24 +108,24 @@ namespace DkAssist.Presentation.Controllers
             viewModel.Productos = productos.Select(p => new SelectListItem($"{p.Nombre} ({p.SKU})", p.Id.ToString())).ToList();
         }
 
-        private static MovimientoStockViewModel ToViewModel(MovimientoStock movimiento) => new()
+        private MovimientoStockViewModel ToViewModel(MovimientoStock movimiento) => new()
         {
             Id = movimiento.Id,
             ProductoId = movimiento.ProductoId,
             ProductoNombre = movimiento.Producto?.Nombre ?? string.Empty,
             Tipo = movimiento.Tipo,
             Cantidad = movimiento.Cantidad,
-            Fecha = movimiento.Fecha,
+            Fecha = businessTimeService.ToBusinessTime(movimiento.Fecha),
             Motivo = movimiento.Motivo
         };
 
-        private static MovimientoStock ToEntity(MovimientoStockViewModel viewModel) => new()
+        private static MovimientoStock ToEntity(MovimientoStockViewModel viewModel, DateTime fecha) => new()
         {
             Id = viewModel.Id,
             ProductoId = viewModel.ProductoId,
             Tipo = viewModel.Tipo,
             Cantidad = viewModel.Cantidad,
-            Fecha = viewModel.Fecha == default ? DateTime.UtcNow : viewModel.Fecha,
+            Fecha = fecha,
             Motivo = viewModel.Motivo
         };
     }
