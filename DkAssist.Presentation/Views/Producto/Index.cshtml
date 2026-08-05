@@ -12,6 +12,11 @@
     <div class="alert alert-success" role="alert" aria-live="polite">@msg</div>
 }
 
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-warning" role="alert" aria-live="polite">@error</div>
+}
+
 @if (!Model.Any())
 {
     <p class="text-muted">Aún no hay productos registrados. Crea el primero con el botón Nuevo producto.</p>

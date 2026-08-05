@@ -19,7 +19,10 @@ namespace DkAssist.Domain.Interfaces
         /// <summary>Actualiza los datos de un producto existente.</summary>
         Task ActualizarAsync(Producto producto);
 
+        /// <summary>Indica si el producto tiene registros históricos relacionados.</summary>
+        Task<bool> TieneDependenciasAsync(int id);
+
         /// <summary>Elimina el producto con el identificador indicado, si existe.</summary>
-        Task EliminarAsync(int id);
+        Task<bool> EliminarAsync(int id);
     }
 }

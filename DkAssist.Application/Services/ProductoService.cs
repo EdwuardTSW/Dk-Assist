@@ -36,8 +36,11 @@ namespace DkAssist.Application.Services
         /// <summary>Actualiza los datos de un producto existente.</summary>
         public Task ActualizarAsync(Producto producto) => repo.ActualizarAsync(producto);
 
+        /// <summary>Indica si el producto tiene registros históricos relacionados.</summary>
+        public Task<bool> TieneDependenciasAsync(int id) => repo.TieneDependenciasAsync(id);
+
         /// <summary>Elimina el producto con el identificador indicado, si existe.</summary>
-        public Task EliminarAsync(int id) => repo.EliminarAsync(id);
+        public Task<bool> EliminarAsync(int id) => repo.EliminarAsync(id);
 
         /// <summary>
         /// Genera el siguiente SKU disponible para la categoría indicada

@@ -58,13 +58,27 @@ namespace DkAssist.Infrastructure.Repositories
         }
 
         /// <inheritdoc/>
-        public async Task EliminarAsync(int id)
+        public async Task<bool> TieneDependenciasAsync(int id)
         {
+            return await context.MovimientosStock.AnyAsync(m => m.ProductoId == id).ConfigureAwait(false)
+                || await context.PedidoItems.AnyAsync(i => i.ProductoId == id).ConfigureAwait(false)
+                || await context.CotizacionItems.AnyAsync(i => i.ProductoId == id).ConfigureAwait(false);
+        }
+
+        /// <inheritdoc/>
+        public async Task<bool> EliminarAsync(int id)
+        {
+            if (await TieneDependenciasAsync(id).ConfigureAwait(false))
+            {
+                return false;
+            }
+
             var entity = await context.Productos.FindAsync(id).ConfigureAwait(false);
-            if (entity is null) return;
+            if (entity is null) return false;
 
             context.Productos.Remove(entity);
             await context.SaveChangesAsync().ConfigureAwait(false);
+            return true;
         }
     }
 }

@@ -2,15 +2,20 @@ using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace DkAssist.Presentation.Controllers
 {
     /// <summary>
     /// Endpoints CRUD para el módulo Productos.
     /// </summary>
-    public class ProductoController(ProductoService service, IWebHostEnvironment env) : Controller
+    public class ProductoController(
+        ProductoService service,
+        IWebHostEnvironment env,
+        ILogger<ProductoController> logger) : Controller
     {
         private static readonly string[] ImagenesPermitidas = [".jpg", ".jpeg", ".png", ".gif", ".webp"];
+        private const string ProductoConHistorialMessage = "No se puede eliminar este producto porque tiene movimientos, pedidos o cotizaciones asociados. Puedes conservarlo para mantener el historial.";
 
         /// <summary>Lista todos los productos.</summary>
         public async Task<IActionResult> Index()
@@ -98,8 +103,29 @@ namespace DkAssist.Presentation.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await service.EliminarAsync(id);
-            TempData["Success"] = "Producto eliminado correctamente";
+            if (await service.TieneDependenciasAsync(id))
+            {
+                TempData["Error"] = ProductoConHistorialMessage;
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                if (await service.EliminarAsync(id))
+                {
+                    TempData["Success"] = "Producto eliminado correctamente";
+                }
+                else
+                {
+                    TempData["Error"] = ProductoConHistorialMessage;
+                }
+            }
+            catch (DbUpdateException exception)
+            {
+                logger.LogWarning(exception, "Product {ProductoId} could not be deleted because a related record was created concurrently.", id);
+                TempData["Error"] = ProductoConHistorialMessage;
+            }
+
             return RedirectToAction(nameof(Index));
         }
 
