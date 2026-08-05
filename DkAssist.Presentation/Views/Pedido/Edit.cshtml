@@ -1,20 +1,20 @@
 @model DkAssist.Presentation.Models.PedidoViewModel
-@{ ViewData["Title"] = "Editar pedido"; }
+@{ ViewData["Title"] = "Editar pedido"; ViewData["QuickCreateClient"] = true; ViewData["QuickCreateProduct"] = true; }
 
 <h1>Editar pedido</h1>
 
-<form asp-action="Edit" method="post" class="col-lg-9" novalidate>
+<form asp-action="Edit" method="post" class="col-lg-9" data-related-form novalidate>
     <input type="hidden" asp-for="Id" />
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <div class="mb-3">
         <label asp-for="ClienteId" class="form-label"></label>
-        <div class="input-group">
-            <select asp-for="ClienteId" asp-items="Model.Clientes" class="form-select">
+        <div class="related-field-actions" data-related-field>
+            <select asp-for="ClienteId" asp-items="Model.Clientes" class="form-select" data-related-entity="client">
                 <option value="0">Selecciona un cliente</option>
             </select>
-            <a asp-controller="Cliente" asp-action="Create" target="_blank"
-               class="btn btn-outline-secondary" title="Crear nuevo cliente (abre en nueva pestaña)">+ Nuevo</a>
+            <button type="button" class="btn btn-outline-secondary" data-quick-open="#quick-create-client" hidden>+ Nuevo</button>
+            <a asp-controller="Cliente" asp-action="Create" class="quick-create-fallback" data-quick-fallback>Crear cliente (saldrás del formulario)</a>
         </div>
         <span asp-validation-for="ClienteId" class="text-danger" role="alert"></span>
     </div>
@@ -57,8 +57,13 @@
 
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h2 class="h5 mb-0">Productos</h2>
-        <a asp-controller="Producto" asp-action="Create" target="_blank"
-           class="btn btn-sm btn-outline-secondary" title="Crear nuevo producto (abre en nueva pestaña)">+ Nuevo producto</a>
+        <span data-related-field>
+            @if (User.IsInRole(DkRoles.Administrador))
+            {
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-quick-open="#quick-create-product" hidden>+ Nuevo producto</button>
+            }
+            <a asp-controller="Producto" asp-action="Create" class="quick-create-fallback" data-quick-fallback>Crear producto (saldrás del formulario)</a>
+        </span>
     </div>
 
     <div class="items-container">
@@ -68,7 +73,7 @@
                 <input type="hidden" asp-for="Items[i].Id" />
                 <div class="col-md-5">
                     <label asp-for="Items[i].ProductoId" class="form-label"></label>
-                    <select asp-for="Items[i].ProductoId" asp-items="Model.Productos" class="form-select producto-select">
+                    <select asp-for="Items[i].ProductoId" asp-items="Model.Productos" class="form-select producto-select" data-related-entity="product">
                         <option value="0">Selecciona un producto</option>
                     </select>
                     <span asp-validation-for="Items[i].ProductoId" class="text-danger" role="alert"></span>
@@ -96,6 +101,7 @@
         <a asp-action="Index" class="btn btn-link">Cancelar</a>
     </div>
 </form>
+<partial name="_QuickCreateModals" />
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

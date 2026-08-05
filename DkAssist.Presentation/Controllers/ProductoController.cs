@@ -61,6 +61,34 @@ namespace DkAssist.Presentation.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = DkPolicies.Administrador)]
+        public async Task<IActionResult> QuickCreate(QuickCreateProductoViewModel viewModel)
+        {
+            if (!HasValidTenant()) return Forbid();
+            var form = await Request.ReadFormAsync();
+            if (form.ContainsKey(nameof(ITenantEntity.NegocioId)))
+            {
+                ModelState.AddModelError(string.Empty, "El negocio se determina desde la sesión actual.");
+            }
+            if (form.ContainsKey(nameof(ProductoViewModel.SKU)))
+            {
+                ModelState.AddModelError(nameof(ProductoViewModel.SKU), "El SKU se genera exclusivamente en el servidor.");
+            }
+            if (!ModelState.IsValid) return ValidationProblem(ModelState);
+
+            var sku = await service.GenerarSKUAsync(viewModel.Categoria);
+            if (await service.SkuExisteAsync(sku))
+            {
+                return Conflict(new { errors = new Dictionary<string, string[]> { [nameof(ProductoViewModel.SKU)] = ["No fue posible reservar un SKU único. Intenta nuevamente."] } });
+            }
+
+            var producto = ToEntity(viewModel, sku);
+            await service.AgregarAsync(producto);
+            return Json(new { producto.Id, producto.Nombre, Text = $"{producto.Nombre} ({producto.SKU})", producto.SKU, producto.Precio });
+        }
+
         /// <summary>Formulario de edición.</summary>
         public async Task<IActionResult> Edit(int id)
         {
@@ -175,6 +203,18 @@ namespace DkAssist.Presentation.Controllers
                 .Select(c => new ProductoCaracteristica { Id = c.Id, Nombre = c.Nombre, Valor = c.Valor })
                 .ToList()
         };
+
+        private static Producto ToEntity(ProductoInputViewModel vm, string sku) => new()
+        {
+            Nombre = vm.Nombre,
+            Descripcion = vm.Descripcion,
+            Precio = vm.Precio,
+            Stock = vm.Stock,
+            SKU = sku,
+            Categoria = vm.Categoria
+        };
+
+        private bool HasValidTenant() => int.TryParse(User.FindFirst("NegocioId")?.Value, out var negocioId) && negocioId > 0;
 
         private async Task<string?> GuardarImagenAsync(IFormFile? imagen)
         {

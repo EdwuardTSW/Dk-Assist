@@ -8,10 +8,8 @@ namespace DkAssist.Presentation.Models
     /// <summary>
     /// Modelo de presentación de Producto con validaciones de UI.
     /// </summary>
-    public class ProductoViewModel
+    public class ProductoInputViewModel
     {
-        public int Id { get; set; }
-
         [Required(ErrorMessage = "El nombre es obligatorio")]
         [StringLength(100, MinimumLength = 2, ErrorMessage = "El nombre debe tener entre 2 y 100 caracteres")]
         [Display(Name = "Nombre")]
@@ -30,11 +28,17 @@ namespace DkAssist.Presentation.Models
         [Display(Name = "Stock")]
         public int Stock { get; set; }
 
+        [Display(Name = "Categoría")]
+        [EnumDataType(typeof(ProductoCategoria), ErrorMessage = "Selecciona una categoría válida")]
+        public ProductoCategoria Categoria { get; set; } = ProductoCategoria.General;
+    }
+
+    public class ProductoViewModel : ProductoInputViewModel
+    {
+        public int Id { get; set; }
+
         [Display(Name = "SKU")]
         public string SKU { get; set; } = string.Empty;
-
-        [Display(Name = "Categoría")]
-        public ProductoCategoria Categoria { get; set; } = ProductoCategoria.General;
 
         [ValidateNever]
         [Display(Name = "Imagen")]

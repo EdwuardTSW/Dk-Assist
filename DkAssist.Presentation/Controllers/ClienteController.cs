@@ -46,6 +46,23 @@ namespace DkAssist.Presentation.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> QuickCreate(QuickCreateClienteViewModel viewModel)
+        {
+            if (!HasValidTenant()) return Forbid();
+            var form = await Request.ReadFormAsync();
+            if (form.ContainsKey(nameof(ITenantEntity.NegocioId)))
+            {
+                ModelState.AddModelError(string.Empty, "El negocio se determina desde la sesión actual.");
+            }
+            if (!ModelState.IsValid) return ValidationProblem(ModelState);
+
+            var cliente = ToEntity(viewModel, DateTime.UtcNow);
+            await service.AgregarAsync(cliente);
+            return Json(new { cliente.Id, cliente.Nombre, Text = cliente.Nombre });
+        }
+
         /// <summary>Formulario de edición.</summary>
         public async Task<IActionResult> Edit(int id)
         {
@@ -66,7 +83,7 @@ namespace DkAssist.Presentation.Controllers
             var existingCliente = await service.ObtenerPorIdAsync(id);
             if (existingCliente is null) return NotFound();
 
-            await service.ActualizarAsync(ToEntity(viewModel, existingCliente.FechaRegistro));
+            await service.ActualizarAsync(ToEntity(viewModel, existingCliente.FechaRegistro, viewModel.Id));
             TempData["Success"] = "Cliente actualizado correctamente";
             return RedirectToAction(nameof(Index));
         }
@@ -108,9 +125,11 @@ namespace DkAssist.Presentation.Controllers
             FechaRegistro = businessTimeService.ToBusinessTime(cliente.FechaRegistro)
         };
 
-        private static Cliente ToEntity(ClienteViewModel viewModel, DateTime fechaRegistro) => new()
+        private bool HasValidTenant() => int.TryParse(User.FindFirst("NegocioId")?.Value, out var negocioId) && negocioId > 0;
+
+        private static Cliente ToEntity(ClienteInputViewModel viewModel, DateTime fechaRegistro, int id = 0) => new()
         {
-            Id = viewModel.Id,
+            Id = id,
             Nombre = viewModel.Nombre,
             Telefono = viewModel.Telefono,
             Email = viewModel.Email,

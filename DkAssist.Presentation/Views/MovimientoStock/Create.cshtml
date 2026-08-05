@@ -1,16 +1,18 @@
 @model DkAssist.Presentation.Models.MovimientoStockViewModel
-@{ ViewData["Title"] = "Nuevo movimiento"; }
+@{ ViewData["Title"] = "Nuevo movimiento"; ViewData["QuickCreateProduct"] = true; }
 
 <h1>Nuevo movimiento</h1>
 
-<form asp-action="Create" method="post" class="col-md-6" novalidate>
+<form asp-action="Create" method="post" class="col-md-6" data-related-form novalidate>
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <div class="mb-3">
         <label asp-for="ProductoId" class="form-label"></label>
-        <select asp-for="ProductoId" asp-items="Model.Productos" class="form-select">
-            <option value="0">Selecciona un producto</option>
-        </select>
+        <div class="related-field-actions" data-related-field>
+            <select asp-for="ProductoId" asp-items="Model.Productos" class="form-select" data-related-entity="product"><option value="0">Selecciona un producto</option></select>
+            @if (User.IsInRole(DkRoles.Administrador)) { <button type="button" class="btn btn-outline-secondary" data-quick-open="#quick-create-product" hidden>+ Nuevo</button> }
+            <a asp-controller="Producto" asp-action="Create" class="quick-create-fallback" data-quick-fallback>Crear producto (saldrás del formulario)</a>
+        </div>
         <span asp-validation-for="ProductoId" class="text-danger" role="alert"></span>
     </div>
 
@@ -35,5 +37,6 @@
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a asp-action="Index" class="btn btn-link">Cancelar</a>
 </form>
+<partial name="_QuickCreateModals" />
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

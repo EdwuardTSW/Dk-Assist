@@ -1,0 +1,61 @@
+@using DkAssist.Domain.Models
+@{
+    var includeClient = ViewData["QuickCreateClient"] as bool? == true;
+    var includeProduct = ViewData["QuickCreateProduct"] as bool? == true && User.IsInRole(DkRoles.Administrador);
+}
+
+@if (includeClient)
+{
+    <div class="modal fade quick-create-modal" id="quick-create-client" tabindex="-1" aria-labelledby="quick-create-client-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form asp-controller="Cliente" asp-action="QuickCreate" method="post" data-quick-create="client" novalidate>
+                    <div class="modal-header">
+                        <div><p class="page-eyebrow">Alta rápida</p><h2 class="modal-title h5" id="quick-create-client-title">Nuevo cliente</h2></div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="quick-create-errors" data-quick-errors role="alert" hidden></div>
+                        <div class="mb-3"><label for="quick-client-name" class="form-label">Nombre</label><input id="quick-client-name" name="Nombre" class="form-control" required minlength="2" maxlength="100" autocomplete="name" /><span class="field-validation-error" data-quick-error-for="Nombre"></span></div>
+                        <div class="mb-3"><label for="quick-client-phone" class="form-label">Teléfono</label><input id="quick-client-phone" name="Telefono" class="form-control" required maxlength="20" autocomplete="tel" /><span class="field-validation-error" data-quick-error-for="Telefono"></span></div>
+                        <div class="mb-3"><label for="quick-client-email" class="form-label">Email</label><input id="quick-client-email" name="Email" type="email" class="form-control" required maxlength="150" autocomplete="email" /><span class="field-validation-error" data-quick-error-for="Email"></span></div>
+                        <div><label for="quick-client-address" class="form-label">Dirección</label><textarea id="quick-client-address" name="Direccion" class="form-control" required maxlength="250" rows="2" autocomplete="street-address"></textarea><span class="field-validation-error" data-quick-error-for="Direccion"></span></div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary"><span data-submit-label>Guardar cliente</span></button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@if (includeProduct)
+{
+    <div class="modal fade quick-create-modal" id="quick-create-product" tabindex="-1" aria-labelledby="quick-create-product-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form asp-controller="Producto" asp-action="QuickCreate" method="post" data-quick-create="product" novalidate>
+                    <div class="modal-header">
+                        <div><p class="page-eyebrow">Alta rápida</p><h2 class="modal-title h5" id="quick-create-product-title">Nuevo producto</h2></div>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="quick-create-errors" data-quick-errors role="alert" hidden></div>
+                        <div class="mb-3"><label for="quick-product-name" class="form-label">Nombre</label><input id="quick-product-name" name="Nombre" class="form-control" required minlength="2" maxlength="100" /><span class="field-validation-error" data-quick-error-for="Nombre"></span></div>
+                        <div class="mb-3"><label for="quick-product-description" class="form-label">Descripción</label><textarea id="quick-product-description" name="Descripcion" class="form-control" required maxlength="500" rows="2"></textarea><span class="field-validation-error" data-quick-error-for="Descripcion"></span></div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-3"><label for="quick-product-price" class="form-label">Precio</label><input id="quick-product-price" name="Precio" type="number" min="0.01" step="0.01" class="form-control" required inputmode="decimal" /><span class="field-validation-error" data-quick-error-for="Precio"></span></div>
+                            <div class="col-sm-6 mb-3"><label for="quick-product-stock" class="form-label">Stock</label><input id="quick-product-stock" name="Stock" type="number" min="0" step="1" value="0" class="form-control" required inputmode="numeric" /><span class="field-validation-error" data-quick-error-for="Stock"></span></div>
+                        </div>
+                        <div><label for="quick-product-category" class="form-label">Categoría</label><select id="quick-product-category" name="Categoria" class="form-select">@foreach (var category in Enum.GetValues<ProductoCategoria>()) { <option value="@((int)category)">@category</option> }</select><span class="field-validation-error" data-quick-error-for="Categoria"></span><span class="field-validation-error" data-quick-error-for="SKU"></span></div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary"><span data-submit-label>Guardar producto</span></button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@if (includeClient || includeProduct)
+{
+    <div class="quick-create-status" data-quick-status role="status" aria-live="polite"></div>
+}

@@ -33,6 +33,13 @@ namespace DkAssist.Application.Services
         /// <summary>Persiste un producto nuevo.</summary>
         public Task AgregarAsync(Producto producto) => repo.AgregarAsync(producto);
 
+        /// <summary>Indica si el SKU ya pertenece a un producto visible del negocio actual.</summary>
+        public async Task<bool> SkuExisteAsync(string sku)
+        {
+            var productos = await repo.ObtenerTodosAsync().ConfigureAwait(false);
+            return productos.Any(producto => string.Equals(producto.SKU, sku, StringComparison.OrdinalIgnoreCase));
+        }
+
         /// <summary>Actualiza los datos de un producto existente.</summary>
         public Task ActualizarAsync(Producto producto) => repo.ActualizarAsync(producto);
 

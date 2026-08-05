@@ -1,16 +1,18 @@
 @model DkAssist.Presentation.Models.CitaViewModel
-@{ ViewData["Title"] = "Nueva cita"; }
+@{ ViewData["Title"] = "Nueva cita"; ViewData["QuickCreateClient"] = true; }
 
 <h1>Nueva cita</h1>
 
-<form asp-action="Create" method="post" class="col-md-6" novalidate>
+<form asp-action="Create" method="post" class="col-md-6" data-related-form novalidate>
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <div class="mb-3">
         <label asp-for="ClienteId" class="form-label"></label>
-        <select asp-for="ClienteId" asp-items="Model.Clientes" class="form-select" aria-describedby="ClienteId-error" aria-invalid="@(ViewData.ModelState[nameof(Model.ClienteId)]?.Errors.Count > 0 ? "true" : "false")">
-            <option value="0">Selecciona un cliente</option>
-        </select>
+        <div class="related-field-actions" data-related-field>
+            <select asp-for="ClienteId" asp-items="Model.Clientes" class="form-select" data-related-entity="client" aria-describedby="ClienteId-error" aria-invalid="@(ViewData.ModelState[nameof(Model.ClienteId)]?.Errors.Count > 0 ? "true" : "false")"><option value="0">Selecciona un cliente</option></select>
+            <button type="button" class="btn btn-outline-secondary" data-quick-open="#quick-create-client" hidden>+ Nuevo</button>
+            <a asp-controller="Cliente" asp-action="Create" class="quick-create-fallback" data-quick-fallback>Crear cliente (saldrás del formulario)</a>
+        </div>
         <span id="ClienteId-error" asp-validation-for="ClienteId" class="text-danger" role="alert"></span>
     </div>
 
@@ -41,5 +43,6 @@
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a asp-action="Index" class="btn btn-link">Cancelar</a>
 </form>
+<partial name="_QuickCreateModals" />
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }
