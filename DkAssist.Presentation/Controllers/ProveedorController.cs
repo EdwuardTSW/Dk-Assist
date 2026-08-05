@@ -3,12 +3,15 @@ using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using DkAssist.Presentation.Authorization;
 
 namespace DkAssist.Presentation.Controllers
 {
     /// <summary>
     /// Endpoints CRUD para el módulo Proveedores y consulta del catálogo externo de resurtido.
     /// </summary>
+    [Authorize(Policy = DkPolicies.Empleado)]
     public class ProveedorController(ProveedorService service, ProveedorCatalogoService catalogoService) : Controller
     {
         // ── Catálogo externo ─────────────────────────────────────────────────

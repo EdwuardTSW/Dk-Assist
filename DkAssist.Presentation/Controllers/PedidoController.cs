@@ -4,6 +4,8 @@ using DkAssist.Presentation.Models;
 using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
+using DkAssist.Presentation.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace DkAssist.Presentation.Controllers
@@ -11,6 +13,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Pedidos.
     /// </summary>
+    [Authorize(Policy = DkPolicies.Empleado)]
     public class PedidoController(PedidoService service, ClienteService clienteService, ProductoService productoService, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los pedidos.</summary>

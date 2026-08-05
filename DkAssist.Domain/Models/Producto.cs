@@ -3,9 +3,10 @@ namespace DkAssist.Domain.Models
     /// <summary>
     /// Producto o servicio ofrecido dentro del catálogo de DkAssist.
     /// </summary>
-    public class Producto
+    public class Producto : ITenantEntity
     {
         public int Id { get; set; }
+        public int NegocioId { get; set; }
         public string Nombre { get; set; } = string.Empty;
         public string Descripcion { get; set; } = string.Empty;
         public decimal Precio { get; set; }

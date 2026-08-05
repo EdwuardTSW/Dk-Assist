@@ -4,12 +4,15 @@ using DkAssist.Presentation.Models;
 using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
+using DkAssist.Presentation.Authorization;
 
 namespace DkAssist.Presentation.Controllers
 {
     /// <summary>
     /// Endpoints CRUD para el módulo Pagos.
     /// </summary>
+    [Authorize(Policy = DkPolicies.Empleado)]
     public class PagoController(PagoService service, PedidoService pedidoService, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los pagos.</summary>

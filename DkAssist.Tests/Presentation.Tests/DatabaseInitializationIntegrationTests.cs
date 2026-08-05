@@ -68,15 +68,15 @@ public class DatabaseInitializationIntegrationTests
                 seedDemoData: true);
             using (var factory = CreateFactory("Development"))
             {
-                using var client = factory.CreateClient();
+                using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
                 var response = await client.GetAsync("/");
 
-                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
 
                 using var scope = factory.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<DkAssistDbContext>();
-                Assert.True(await dbContext.Clientes.AnyAsync(c => c.Email.EndsWith("demo.dkassist.local")));
+                Assert.True(await dbContext.Clientes.IgnoreQueryFilters().AnyAsync(c => c.Email.EndsWith("demo.dkassist.local")));
             }
         }
         finally
@@ -98,22 +98,18 @@ public class DatabaseInitializationIntegrationTests
                 applyMigrations: true,
                 seedDemoData: true);
             using var factory = CreateFactory("Development");
-            using var client = factory.CreateClient();
+            using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
             foreach (var path in new[] { "/", "/Cliente", "/Producto", "/Proveedor", "/Pedido", "/Cotizacion", "/MovimientoStock", "/Cita", "/Pago" })
             {
                 var response = await client.GetAsync(path);
                 Assert.NotEqual(HttpStatusCode.NotFound, response.StatusCode);
-                Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
             }
 
-            var dashboard = await client.GetStringAsync("/");
-            var logo = await client.GetAsync("/images/brand/logo.png");
+                var logo = await client.GetAsync("/images/brand/logo.png");
 
-            Assert.Contains("/images/brand/logo.png", dashboard);
-            Assert.Contains("$", dashboard);
-            Assert.DoesNotContain("¤", dashboard);
-            Assert.Equal(HttpStatusCode.OK, logo.StatusCode);
+                Assert.Equal(HttpStatusCode.OK, logo.StatusCode);
         }
         finally
         {
@@ -135,7 +131,8 @@ public class DatabaseInitializationIntegrationTests
         var values = new Dictionary<string, string?>
         {
             ["Database__Provider"] = provider,
-            ["ConnectionStrings__DefaultConnection"] = connectionString
+            ["ConnectionStrings__DefaultConnection"] = connectionString,
+            ["Bootstrap__DemoAdminPassword"] = "TestDemoPassword1"
         };
 
         if (applyMigrations.HasValue)

@@ -3,9 +3,10 @@ namespace DkAssist.Domain.Models
     /// <summary>
     /// Línea de producto incluida en un pedido.
     /// </summary>
-    public class PedidoItem
+    public class PedidoItem : ITenantEntity
     {
         public int Id { get; set; }
+        public int NegocioId { get; set; }
         public int PedidoId { get; set; }
         public Pedido? Pedido { get; set; }
         public int ProductoId { get; set; }

@@ -36,14 +36,18 @@ namespace DkAssist.Infrastructure.Repositories
         /// <inheritdoc/>
         public async Task ActualizarAsync(MovimientoStock movimiento)
         {
-            context.MovimientosStock.Update(movimiento);
+            var existing = await context.MovimientosStock.FirstOrDefaultAsync(item => item.Id == movimiento.Id).ConfigureAwait(false);
+            if (existing is null) return;
+
+            context.Entry(existing).CurrentValues.SetValues(movimiento);
+            context.Entry(existing).Property(item => item.NegocioId).IsModified = false;
             await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
         /// <inheritdoc/>
         public async Task EliminarAsync(int id)
         {
-            var entity = await context.MovimientosStock.FindAsync(id).ConfigureAwait(false);
+            var entity = await context.MovimientosStock.FirstOrDefaultAsync(movimiento => movimiento.Id == id).ConfigureAwait(false);
             if (entity is null) return;
 
             context.MovimientosStock.Remove(entity);

@@ -56,6 +56,16 @@
 
         <div class="app-content">
             <main id="main-content" class="app-main">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
+                        <span class="text-muted small">@User.Identity.Name</span>
+                        <span class="badge text-bg-secondary">@(User.IsInRole(DkRoles.Administrador) ? DkRoles.Administrador : DkRoles.Empleado)</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+                        </form>
+                    </div>
+                }
                 @RenderBody()
             </main>
 

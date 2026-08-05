@@ -73,7 +73,7 @@ namespace DkAssist.Infrastructure.Repositories
                 return false;
             }
 
-            var entity = await context.Productos.FindAsync(id).ConfigureAwait(false);
+            var entity = await context.Productos.FirstOrDefaultAsync(producto => producto.Id == id).ConfigureAwait(false);
             if (entity is null) return false;
 
             context.Productos.Remove(entity);

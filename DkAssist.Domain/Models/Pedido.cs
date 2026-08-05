@@ -3,9 +3,10 @@ namespace DkAssist.Domain.Models
     /// <summary>
     /// Pedido realizado por un cliente, compuesto por cabecera e items de productos.
     /// </summary>
-    public class Pedido
+    public class Pedido : ITenantEntity
     {
         public int Id { get; set; }
+        public int NegocioId { get; set; }
         public int ClienteId { get; set; }
         public Cliente? Cliente { get; set; }
         public DateTime Fecha { get; set; } = DateTime.UtcNow;

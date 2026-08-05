@@ -33,6 +33,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<DateTime>("FechaHora")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Notas")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -44,6 +47,8 @@ namespace DkAssist.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Citas");
                 });
@@ -65,6 +70,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -74,6 +82,8 @@ namespace DkAssist.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Clientes");
                 });
@@ -94,6 +104,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Notas")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -107,6 +120,8 @@ namespace DkAssist.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Cotizaciones");
                 });
@@ -123,6 +138,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<int>("CotizacionId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("PrecioUnitario")
                         .HasColumnType("TEXT");
 
@@ -132,6 +150,8 @@ namespace DkAssist.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CotizacionId");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProductoId");
 
@@ -154,6 +174,9 @@ namespace DkAssist.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ProductoId")
                         .HasColumnType("INTEGER");
 
@@ -162,9 +185,29 @@ namespace DkAssist.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.HasIndex("ProductoId");
 
                     b.ToTable("MovimientosStock");
+                });
+
+            modelBuilder.Entity("DkAssist.Domain.Models.Negocio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaRegistro")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Negocios");
                 });
 
             modelBuilder.Entity("DkAssist.Domain.Models.Pago", b =>
@@ -183,6 +226,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<decimal>("Monto")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PedidoId")
                         .HasColumnType("INTEGER");
 
@@ -191,6 +237,8 @@ namespace DkAssist.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("PedidoId");
 
@@ -216,6 +264,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<DateTime?>("FechaEntrega")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Notas")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -226,6 +277,8 @@ namespace DkAssist.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClienteId");
+
+                    b.HasIndex("NegocioId");
 
                     b.ToTable("Pedidos");
                 });
@@ -239,6 +292,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<int>("Cantidad")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PedidoId")
                         .HasColumnType("INTEGER");
 
@@ -249,6 +305,8 @@ namespace DkAssist.Infrastructure.Migrations
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("PedidoId");
 
@@ -273,6 +331,9 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Property<string>("ImagenPath")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -289,6 +350,8 @@ namespace DkAssist.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("Productos");
                 });
 
@@ -296,6 +359,9 @@ namespace DkAssist.Infrastructure.Migrations
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("NegocioId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Nombre")
@@ -310,6 +376,8 @@ namespace DkAssist.Infrastructure.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
 
                     b.HasIndex("ProductoId");
 
@@ -330,6 +398,9 @@ namespace DkAssist.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -340,7 +411,222 @@ namespace DkAssist.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("NegocioId");
+
                     b.ToTable("Proveedores");
+                });
+
+            modelBuilder.Entity("DkAssist.Infrastructure.Data.ApplicationUser", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("NegocioId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("NormalizedEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedUserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NegocioId");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex");
+
+                    b.ToTable("AspNetUsers", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedName")
+                        .HasMaxLength(256)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("RoleNameIndex");
+
+                    b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "role-administrador",
+                            ConcurrencyStamp = "role-administrador",
+                            Name = "Administrador",
+                            NormalizedName = "ADMINISTRADOR"
+                        },
+                        new
+                        {
+                            Id = "role-empleado",
+                            ConcurrencyStamp = "role-empleado",
+                            Name = "Empleado",
+                            NormalizedName = "EMPLEADO"
+                        });
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoleId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetRoleClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ClaimType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ClaimValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserClaims", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("LoginProvider", "ProviderKey");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AspNetUserLogins", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoleId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("AspNetUserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("UserId", "LoginProvider", "Name");
+
+                    b.ToTable("AspNetUserTokens", (string)null);
                 });
 
             modelBuilder.Entity("DkAssist.Domain.Models.Cita", b =>
@@ -351,7 +637,22 @@ namespace DkAssist.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Cliente");
+                });
+
+            modelBuilder.Entity("DkAssist.Domain.Models.Cliente", b =>
+                {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("DkAssist.Domain.Models.Cotizacion", b =>
@@ -359,6 +660,12 @@ namespace DkAssist.Infrastructure.Migrations
                     b.HasOne("DkAssist.Domain.Models.Cliente", "Cliente")
                         .WithMany()
                         .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -371,6 +678,12 @@ namespace DkAssist.Infrastructure.Migrations
                         .WithMany("Items")
                         .HasForeignKey("CotizacionId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("DkAssist.Domain.Models.Producto", "Producto")
@@ -386,6 +699,12 @@ namespace DkAssist.Infrastructure.Migrations
 
             modelBuilder.Entity("DkAssist.Domain.Models.MovimientoStock", b =>
                 {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DkAssist.Domain.Models.Producto", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
@@ -397,6 +716,12 @@ namespace DkAssist.Infrastructure.Migrations
 
             modelBuilder.Entity("DkAssist.Domain.Models.Pago", b =>
                 {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DkAssist.Domain.Models.Pedido", "Pedido")
                         .WithMany()
                         .HasForeignKey("PedidoId")
@@ -414,11 +739,23 @@ namespace DkAssist.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Cliente");
                 });
 
             modelBuilder.Entity("DkAssist.Domain.Models.PedidoItem", b =>
                 {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DkAssist.Domain.Models.Pedido", "Pedido")
                         .WithMany("Items")
                         .HasForeignKey("PedidoId")
@@ -436,8 +773,23 @@ namespace DkAssist.Infrastructure.Migrations
                     b.Navigation("Producto");
                 });
 
+            modelBuilder.Entity("DkAssist.Domain.Models.Producto", b =>
+                {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("DkAssist.Domain.Models.ProductoCaracteristica", b =>
                 {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("DkAssist.Domain.Models.Producto", "Producto")
                         .WithMany("Caracteristicas")
                         .HasForeignKey("ProductoId")
@@ -445,6 +797,77 @@ namespace DkAssist.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("DkAssist.Domain.Models.Proveedor", b =>
+                {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", null)
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("DkAssist.Infrastructure.Data.ApplicationUser", b =>
+                {
+                    b.HasOne("DkAssist.Domain.Models.Negocio", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("NegocioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Negocio");
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+                {
+                    b.HasOne("DkAssist.Infrastructure.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+                {
+                    b.HasOne("DkAssist.Infrastructure.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("DkAssist.Infrastructure.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+                {
+                    b.HasOne("DkAssist.Infrastructure.Data.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("DkAssist.Domain.Models.Cotizacion", b =>

@@ -2,6 +2,7 @@ using DkAssist.Infrastructure.Data;
 using DkAssist.Presentation.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.AspNetCore.Identity;
 
 namespace DkAssist.Presentation.Services;
 
@@ -11,6 +12,8 @@ namespace DkAssist.Presentation.Services;
 public sealed class DatabaseInitializer(
     DkAssistDbContext dbContext,
     IOptions<DatabaseInitializationOptions> options,
+    IOptions<BootstrapOptions> bootstrapOptions,
+    UserManager<ApplicationUser> userManager,
     IHostEnvironment environment,
     ILogger<DatabaseInitializer> logger)
 {
@@ -22,6 +25,7 @@ public sealed class DatabaseInitializer(
         {
             logger.LogInformation("Applying EF Core migrations during application startup.");
             await dbContext.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
+
         }
 
         if (!initializationOptions.SeedDemoData)
@@ -36,6 +40,8 @@ public sealed class DatabaseInitializer(
         }
 
         logger.LogInformation("Seeding demonstration data during application startup.");
-        await DemoDataSeeder.SeedAsync(dbContext, cancellationToken).ConfigureAwait(false);
+        var bootstrap = bootstrapOptions.Value;
+        await DemoDataSeeder.SeedAsync(dbContext, userManager, bootstrap.DemoBusinessName,
+            bootstrap.DemoAdminEmail, bootstrap.DemoAdminPassword, cancellationToken).ConfigureAwait(false);
     }
 }

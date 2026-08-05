@@ -3,9 +3,10 @@ namespace DkAssist.Domain.Models
     /// <summary>
     /// Pago registrado contra un pedido.
     /// </summary>
-    public class Pago
+    public class Pago : ITenantEntity
     {
         public int Id { get; set; }
+        public int NegocioId { get; set; }
         public int PedidoId { get; set; }
         public Pedido? Pedido { get; set; }
         public decimal Monto { get; set; }
