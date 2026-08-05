@@ -23,12 +23,12 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
+    <div class="table-responsive table-cards-responsive">
+        <table class="table table-striped align-middle table-mobile-cards">
             <caption class="visually-hidden">Lista de productos registrados</caption>
             <thead>
                 <tr>
-                    <th scope="col" style="width:48px"></th>
+                    <th scope="col" style="width:48px"><span class="visually-hidden">Imagen</span></th>
                     <th scope="col">Nombre</th>
                     <th scope="col">Categoría</th>
                     <th scope="col">SKU</th>
@@ -41,7 +41,7 @@ else
                 @foreach (var producto in Model)
                 {
                     <tr>
-                        <td>
+                        <td class="table-card-media" data-label="Imagen">
                             <div class="producto-icono-sm">
                                 @if (producto.ImagenPath is not null)
                                 {
@@ -53,12 +53,12 @@ else
                                 }
                             </div>
                         </td>
-                        <td class="text-break">@producto.Nombre</td>
-                        <td>@producto.Categoria</td>
-                        <td class="text-break" translate="no">@producto.SKU</td>
-                        <td>@producto.Precio.ToString("C")</td>
-                        <td>@(producto.Stock == 0 ? "Indefinido" : producto.Stock.ToString())</td>
-                        <td class="text-end">
+                        <td class="text-break table-card-primary" data-label="Nombre">@producto.Nombre</td>
+                        <td data-label="Categoría"><span class="list-badge list-badge-neutral">@producto.Categoria</span></td>
+                        <td class="text-break" data-label="SKU" translate="no">@producto.SKU</td>
+                        <td data-label="Precio">@producto.Precio.ToString("C")</td>
+                        <td data-label="Stock"><span class="list-badge @(producto.Stock == 0 ? "list-badge-neutral" : producto.Stock <= 5 ? "list-badge-warning" : "list-badge-success")">@(producto.Stock == 0 ? "Indefinido" : $"{producto.Stock} · {(producto.Stock <= 5 ? "Stock bajo" : "Stock normal")}")</span></td>
+                        <td class="text-end table-card-actions" data-label="Acciones">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@producto.Id" aria-label="Ver detalles de @producto.Nombre">Detalles</a>
                             <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@producto.Id" aria-label="Editar @producto.Nombre">Editar</a>
                             <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@producto.Id" aria-label="Eliminar @producto.Nombre">Eliminar</a>

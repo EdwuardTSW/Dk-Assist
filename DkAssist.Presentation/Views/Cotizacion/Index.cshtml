@@ -17,20 +17,20 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
+    <div class="table-responsive table-cards-responsive">
+        <table class="table table-striped align-middle table-mobile-cards">
             <caption class="visually-hidden">Lista de cotizaciones registradas</caption>
-            <thead><tr><th>Cliente</th><th>Fecha</th><th>Vigencia</th><th>Estado</th><th>Total</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <thead><tr><th scope="col">Cliente</th><th scope="col">Fecha</th><th scope="col">Vigencia</th><th scope="col">Estado</th><th scope="col">Total</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
             <tbody>
                 @foreach (var cotizacion in Model)
                 {
                     <tr>
-                        <td class="text-break">@cotizacion.ClienteNombre</td>
-                        <td>@cotizacion.Fecha.ToString("g")</td>
-                        <td>@cotizacion.Vigencia.ToString("d")</td>
-                        <td>@cotizacion.Estado</td>
-                        <td>@cotizacion.Total.ToString("C")</td>
-                        <td class="text-end">
+                        <td class="text-break table-card-primary" data-label="Cliente"><span class="mobile-record-id">Cotización #@cotizacion.Id</span>@cotizacion.ClienteNombre</td>
+                        <td data-label="Fecha"><time datetime="@cotizacion.Fecha.ToString("O")">@cotizacion.Fecha.ToString("g")</time></td>
+                        <td data-label="Vigencia"><time datetime="@cotizacion.Vigencia.ToString("yyyy-MM-dd")">@cotizacion.Vigencia.ToString("d")</time></td>
+                        <td data-label="Estado"><span class="list-badge list-badge-neutral">@cotizacion.Estado</span></td>
+                        <td data-label="Total">@cotizacion.Total.ToString("C")</td>
+                        <td class="text-end table-card-actions" data-label="Acciones">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@cotizacion.Id" aria-label="Ver detalles de la cotización @cotizacion.Id">Detalles</a>
                             <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@cotizacion.Id" aria-label="Editar cotización @cotizacion.Id">Editar</a>
                             <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@cotizacion.Id" aria-label="Eliminar cotización @cotizacion.Id">Eliminar</a>

@@ -17,20 +17,20 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
+    <div class="table-responsive table-cards-responsive">
+        <table class="table table-striped align-middle table-mobile-cards">
             <caption class="visually-hidden">Lista de pagos registrados</caption>
-            <thead><tr><th>Pedido</th><th>Monto</th><th>Método</th><th>Fecha</th><th>Referencia</th><th><span class="visually-hidden">Acciones</span></th></tr></thead>
+            <thead><tr><th scope="col">Pedido</th><th scope="col">Monto</th><th scope="col">Método</th><th scope="col">Fecha</th><th scope="col">Referencia</th><th scope="col"><span class="visually-hidden">Acciones</span></th></tr></thead>
             <tbody>
                 @foreach (var pago in Model)
                 {
                     <tr>
-                        <td class="text-break">@pago.PedidoDescripcion</td>
-                        <td>@pago.Monto.ToString("C")</td>
-                        <td>@pago.Metodo</td>
-                        <td>@pago.Fecha.ToString("g")</td>
-                        <td class="text-break" translate="no">@pago.Referencia</td>
-                        <td class="text-end">
+                        <td class="text-break table-card-primary" data-label="Pedido">@pago.PedidoDescripcion</td>
+                        <td data-label="Monto">@pago.Monto.ToString("C")</td>
+                        <td data-label="Método"><span class="list-badge list-badge-neutral">@pago.Metodo</span></td>
+                        <td data-label="Fecha"><time datetime="@pago.Fecha.ToString("O")">@pago.Fecha.ToString("g")</time></td>
+                        <td class="text-break table-card-break" data-label="Referencia" translate="no">@pago.Referencia</td>
+                        <td class="text-end table-card-actions" data-label="Acciones">
                             <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@pago.Id" aria-label="Ver detalles del pago @pago.Id">Detalles</a>
                             <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@pago.Id" aria-label="Editar pago @pago.Id">Editar</a>
                             <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@pago.Id" aria-label="Eliminar pago @pago.Id">Eliminar</a>
