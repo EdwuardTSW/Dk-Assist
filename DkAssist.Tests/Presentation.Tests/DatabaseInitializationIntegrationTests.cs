@@ -42,6 +42,25 @@ public class DatabaseInitializationIntegrationTests
     }
 
     [Fact]
+    public async Task AccountPagesAndAssets_AreAvailableAndProfileRequiresLogin()
+    {
+        using var environmentVariables = SetDatabaseEnvironment(
+            "PostgreSQL",
+            "Host=127.0.0.1;Port=1;Database=dkassist_tests;Username=test;Password=test;Timeout=1");
+        using var factory = CreateFactory("Production");
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Account/Login")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/Account/Register")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/css/site.css")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/js/site.js")).StatusCode);
+
+        var profile = await client.GetAsync("/Account/Profile");
+        Assert.Equal(HttpStatusCode.Redirect, profile.StatusCode);
+        Assert.StartsWith("/Account/Login", profile.Headers.Location?.PathAndQuery);
+    }
+
+    [Fact]
     public void Production_SeedDemoDataConfigured_DoesNotConnectOrSeed()
     {
         using var environmentVariables = SetDatabaseEnvironment(

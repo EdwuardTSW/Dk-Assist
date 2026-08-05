@@ -27,7 +27,9 @@
 </head>
 <body>
     <a href="#main-content" class="visually-hidden-focusable">Saltar al contenido</a>
-    <div class="app-shell">
+    <div class="app-shell @(User.Identity?.IsAuthenticated == true ? string.Empty : "app-shell-anonymous")">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
         <button class="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Abrir menú de navegación">
             <span aria-hidden="true"></span>
             <span aria-hidden="true"></span>
@@ -59,17 +61,28 @@
                 </ul>
             </nav>
         </aside>
+        }
 
-        <div class="app-content">
+        <div class="app-content @(User.Identity?.IsAuthenticated == true ? string.Empty : "app-content-anonymous")">
             <main id="main-content" class="app-main">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
-                        <span class="text-muted small">@User.Identity.Name</span>
-                        <span class="badge text-bg-secondary">@(User.IsInRole(DkRoles.Administrador) ? DkRoles.Administrador : DkRoles.Empleado)</span>
-                        <form asp-controller="Account" asp-action="Logout" method="post">
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
-                        </form>
+                    var currentRole = User.IsInRole(DkRoles.Administrador) ? DkRoles.Administrador : DkRoles.Empleado;
+                    <div class="account-bar">
+                        <div class="account-menu">
+                            <button class="account-menu-toggle" type="button" aria-expanded="false" aria-controls="account-menu-panel">
+                                <span class="account-avatar" aria-hidden="true">@((User.Identity.Name ?? "U")[..1].ToUpperInvariant())</span>
+                                <span class="account-copy"><strong>@User.Identity.Name</strong><small>@currentRole</small></span>
+                                <span class="account-chevron" aria-hidden="true">⌄</span>
+                            </button>
+                            <div class="account-menu-panel" id="account-menu-panel" hidden>
+                                <div class="account-menu-heading"><strong>@User.Identity.Name</strong><span>@currentRole</span></div>
+                                <a asp-controller="Account" asp-action="Profile">Mi perfil</a>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit">Cerrar sesión</button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
                 }
                 @RenderBody()

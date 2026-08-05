@@ -1,0 +1,29 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Mi perfil";
+}
+
+<section class="profile-page" aria-labelledby="profile-title">
+    <header class="page-header">
+        <div>
+            <p class="page-eyebrow">Cuenta</p>
+            <h1 id="profile-title">Mi perfil</h1>
+            <p class="page-description">Información de tu acceso actual a DkAssist.</p>
+        </div>
+    </header>
+
+    <div class="profile-card">
+        <div class="profile-avatar" aria-hidden="true">@(Model.Email.Length > 0 ? Model.Email[..1].ToUpperInvariant() : "U")</div>
+        <div class="profile-summary">
+            <h2>@Model.Email</h2>
+            <span class="status-pill status-pill-active"><span aria-hidden="true"></span>@(Model.IsActive ? "Cuenta activa" : "Cuenta restringida")</span>
+        </div>
+        <dl class="profile-details">
+            <div><dt>Correo</dt><dd>@Model.Email</dd></div>
+            <div><dt>Rol</dt><dd>@Model.Role</dd></div>
+            <div><dt>Negocio</dt><dd>@Model.BusinessName</dd></div>
+        </dl>
+    </div>
+
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Volver al dashboard</a>
+</section>

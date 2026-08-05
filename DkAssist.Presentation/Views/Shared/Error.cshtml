@@ -4,22 +4,13 @@
     ViewData["Title"] = esNoEncontrado ? "Página no encontrada" : "Error";
 }
 
-@if (esNoEncontrado)
-{
-    <h1 class="text-danger">Página no encontrada</h1>
-    <p class="lead">La página que buscas no existe o fue movida.</p>
-}
-else
-{
-    <h1 class="text-danger">Ocurrió un error</h1>
-    <p class="lead">Hubo un problema al procesar tu solicitud. Intenta de nuevo en unos momentos.</p>
-
-    @if (Model.ShowRequestId)
-    {
-        <p class="text-muted">
-            <strong>Identificador de la solicitud:</strong> <code>@Model.RequestId</code>
-        </p>
-    }
-}
-
-<a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Volver al inicio</a>
+<section class="result-page" aria-labelledby="error-title">
+    <div class="result-code" aria-hidden="true">@(esNoEncontrado ? "404" : "!")</div>
+    <p class="page-eyebrow">@(esNoEncontrado ? "Ruta no disponible" : "Algo salió mal")</p>
+    <h1 id="error-title">@(esNoEncontrado ? "No encontramos esa página" : "No pudimos completar la solicitud")</h1>
+    <p>@(esNoEncontrado ? "La dirección puede ser incorrecta o el contenido pudo cambiar de ubicación." : "Intenta nuevamente en unos momentos. Tus datos sensibles no se muestran en esta página.")</p>
+    <div class="result-actions">
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Ir al dashboard</a>
+        <button type="button" class="btn btn-outline-secondary" data-history-back>Regresar</button>
+    </div>
+</section>

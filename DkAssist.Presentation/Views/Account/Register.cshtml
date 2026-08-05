@@ -1,14 +1,63 @@
 @model RegisterViewModel
 @{ ViewData["Title"] = "Crear negocio"; }
-<div class="container py-5" style="max-width: 480px">
-    <h1>Crea tu negocio</h1>
-    <form method="post" class="mt-4">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <div class="mb-3"><label asp-for="NombreNegocio" class="form-label">Nombre del negocio</label><input asp-for="NombreNegocio" class="form-control" /><span asp-validation-for="NombreNegocio" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="ConfirmPassword" class="form-label">Confirmar contraseña</label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
-        <button class="btn btn-primary w-100" type="submit">Crear cuenta</button>
-    </form>
-    <p class="mt-3"><a asp-action="Login">Volver a iniciar sesión</a></p>
-</div>
+
+<section class="auth-page auth-page-register" aria-labelledby="register-title">
+    <div class="auth-intro">
+        <a class="auth-brand" asp-controller="Account" asp-action="Login" aria-label="DkAssist">
+            <span class="auth-logo"><img src="~/images/brand/logo.png" alt="" asp-append-version="true" /></span>
+            <span><strong>DkAssist</strong><small>Control operativo</small></span>
+        </a>
+        <div>
+            <p class="page-eyebrow">Primer paso</p>
+            <h1 id="register-title">Crea el espacio de tu negocio.</h1>
+            <p>Configuraremos tu negocio y una cuenta Administrador para comenzar.</p>
+        </div>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-card-heading">
+            <h2>Registro</h2>
+            <p>Los datos de tu negocio quedarán separados de otras cuentas.</p>
+        </div>
+        <form method="post" data-submit-state="true">
+            <div asp-validation-summary="ModelOnly" class="validation-summary text-danger" role="alert"></div>
+            <fieldset>
+                <legend>Negocio</legend>
+                <div class="form-field">
+                    <label asp-for="NombreNegocio" class="form-label">Nombre del negocio</label>
+                    <input asp-for="NombreNegocio" class="form-control" autocomplete="organization" />
+                    <span asp-validation-for="NombreNegocio" class="text-danger"></span>
+                </div>
+            </fieldset>
+            <fieldset>
+                <legend>Cuenta administradora</legend>
+                <div class="form-field">
+                    <label asp-for="Email" class="form-label">Correo electrónico</label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" inputmode="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="Password" class="form-label">Contraseña</label>
+                    <div class="password-field">
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" data-password-input />
+                        <button type="button" class="password-toggle" data-password-toggle aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+                    </div>
+                    <small class="form-hint">Usa al menos 8 caracteres. Evita datos fáciles de adivinar.</small>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="form-field">
+                    <label asp-for="ConfirmPassword" class="form-label">Confirmar contraseña</label>
+                    <div class="password-field">
+                        <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" data-password-input />
+                        <button type="button" class="password-toggle" data-password-toggle aria-label="Mostrar contraseña" aria-pressed="false">Mostrar</button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+            </fieldset>
+            <button class="btn btn-primary w-100 auth-submit" type="submit"><span>Crear negocio y cuenta</span><span class="submit-progress" aria-hidden="true">Creando…</span></button>
+        </form>
+        <p class="auth-alternative"><a asp-action="Login">Volver a iniciar sesión</a></p>
+    </div>
+</section>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

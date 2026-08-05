@@ -1,2 +1,12 @@
 @{ ViewData["Title"] = "Acceso denegado"; }
-<div class="container py-5"><h1>Acceso denegado</h1><p>No tienes permisos para acceder a este recurso.</p><a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Volver</a></div>
+
+<section class="result-page" aria-labelledby="denied-title">
+    <div class="result-icon result-icon-warning" aria-hidden="true">!</div>
+    <p class="page-eyebrow">Permisos insuficientes</p>
+    <h1 id="denied-title">No puedes acceder a esta sección</h1>
+    <p>Tu cuenta no tiene permisos para realizar esta acción. Si consideras que es un error, consulta con el administrador de tu negocio.</p>
+    <div class="result-actions">
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary">Volver al dashboard</a>
+        <button type="button" class="btn btn-outline-secondary" data-history-back>Regresar</button>
+    </div>
+</section>

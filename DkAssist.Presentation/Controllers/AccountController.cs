@@ -75,6 +75,27 @@ public sealed class AccountController(
         return RedirectToAction(nameof(Login));
     }
 
+    [HttpGet, Authorize]
+    public async Task<IActionResult> Profile()
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        var businessName = await dbContext.Negocios
+            .Where(n => n.Id == user.NegocioId)
+            .Select(n => n.Nombre)
+            .SingleOrDefaultAsync();
+        var roles = await userManager.GetRolesAsync(user);
+
+        return View(new ProfileViewModel
+        {
+            Email = user.Email ?? user.UserName ?? string.Empty,
+            Role = roles.FirstOrDefault() ?? "Sin rol asignado",
+            BusinessName = businessName ?? "Negocio no disponible",
+            IsActive = !user.LockoutEnd.HasValue || user.LockoutEnd <= DateTimeOffset.UtcNow
+        });
+    }
+
     [HttpGet]
     public IActionResult AccessDenied() => View();
 }
