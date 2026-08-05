@@ -116,13 +116,12 @@ namespace DkAssist.Presentation.Controllers
 
         private async Task PopulateListsAsync(PedidoViewModel viewModel)
         {
-            var clientesTask = clienteService.ObtenerTodosAsync();
-            var productosTask = productoService.ObtenerTodosAsync();
-            await Task.WhenAll(clientesTask, productosTask);
+            var clientes = await clienteService.ObtenerTodosAsync();
+            var productos = await productoService.ObtenerTodosAsync();
 
-            viewModel.Clientes = clientesTask.Result.Select(c => new SelectListItem(c.Nombre, c.Id.ToString())).ToList();
-            viewModel.Productos = productosTask.Result.Select(p => new SelectListItem($"{p.Nombre} ({p.SKU})", p.Id.ToString())).ToList();
-            viewModel.ProductoPrecios = productosTask.Result.ToDictionary(p => p.Id, p => p.Precio);
+            viewModel.Clientes = clientes.Select(c => new SelectListItem(c.Nombre, c.Id.ToString())).ToList();
+            viewModel.Productos = productos.Select(p => new SelectListItem($"{p.Nombre} ({p.SKU})", p.Id.ToString())).ToList();
+            viewModel.ProductoPrecios = productos.ToDictionary(p => p.Id, p => p.Precio);
             if (viewModel.Items.Count == 0) viewModel.Items.Add(new PedidoItemViewModel());
         }
 
