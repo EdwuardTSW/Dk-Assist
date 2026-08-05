@@ -12,8 +12,6 @@ public static class DemoDataSeeder
 
     public static async Task SeedAsync(DkAssistDbContext context, CancellationToken cancellationToken = default)
     {
-        await context.Database.MigrateAsync(cancellationToken).ConfigureAwait(false);
-
         if (await context.Clientes.AnyAsync(c => c.Email.EndsWith(DemoEmailDomain), cancellationToken).ConfigureAwait(false))
         {
             return;

@@ -3,6 +3,7 @@ using DkAssist.Application.Services;
 using DkAssist.Domain.Interfaces;
 using DkAssist.Infrastructure.Data;
 using DkAssist.Infrastructure.Repositories;
+using DkAssist.Presentation.Configuration;
 using DkAssist.Presentation.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDkAssistExternalApis();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<DatabaseInitializationOptions>(
+    builder.Configuration.GetSection(DatabaseInitializationOptions.SectionName));
 
 builder.Services.AddDbContext<DkAssistDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -33,13 +36,14 @@ builder.Services.AddScoped<IPagoRepository, PagoRepository>();
 builder.Services.AddScoped<PagoService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<CotizacionPdfService>();
+builder.Services.AddScoped<DatabaseInitializer>();
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext = scope.ServiceProvider.GetRequiredService<DkAssistDbContext>();
-    await DemoDataSeeder.SeedAsync(dbContext);
+    var databaseInitializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
+    await databaseInitializer.InitializeAsync();
 }
 
 // Middleware order: Exception/HSTS → HTTPS → Static → Routing → Auth → Authz → Endpoints
@@ -61,3 +65,7 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+public partial class Program
+{
+}
