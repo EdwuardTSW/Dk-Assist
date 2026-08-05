@@ -3,6 +3,8 @@ using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
 using DkAssist.Presentation.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using DkAssist.Presentation.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace DkAssist.Presentation.Controllers
@@ -10,6 +12,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Clientes.
     /// </summary>
+    [Authorize(Policy = DkPolicies.Empleado)]
     public class ClienteController(ClienteService service, BusinessTimeService businessTimeService) : Controller
     {
         /// <summary>Lista todos los clientes.</summary>

@@ -1,4 +1,7 @@
 using DkAssist.Domain.Models;
+using DkAssist.Domain.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DkAssist.Infrastructure.Data
@@ -7,8 +10,22 @@ namespace DkAssist.Infrastructure.Data
     /// Contexto de base de datos para DkAssist. Define los <c>DbSet</c> de todas las entidades persistidas
     /// y centraliza la configuración EF Core del proyecto.
     /// </summary>
-    public class DkAssistDbContext(DbContextOptions<DkAssistDbContext> options) : DbContext(options)
+    public class DkAssistDbContext : IdentityDbContext<ApplicationUser>
     {
+        private readonly ITenantProvider? tenantProvider;
+
+        public DkAssistDbContext(DbContextOptions<DkAssistDbContext> options) : base(options)
+        {
+        }
+
+        public DkAssistDbContext(DbContextOptions<DkAssistDbContext> options, ITenantProvider tenantProvider) : base(options)
+        {
+            this.tenantProvider = tenantProvider;
+        }
+
+        private int NegocioId => tenantProvider?.NegocioId ?? 0;
+
+        public DbSet<Negocio> Negocios => Set<Negocio>();
         /// <summary>Acceso a la tabla <c>Clientes</c>.</summary>
         public DbSet<Cliente> Clientes => Set<Cliente>();
 
@@ -45,6 +62,23 @@ namespace DkAssist.Infrastructure.Data
         /// <inheritdoc/>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<ApplicationUser>(entity =>
+            {
+                entity.ToTable("AspNetUsers");
+                entity.HasIndex(user => user.NormalizedUserName).IsUnique();
+                entity.HasIndex(user => user.NormalizedEmail);
+            });
+            modelBuilder.Entity<IdentityRole>(entity =>
+            {
+                entity.ToTable("AspNetRoles");
+                entity.HasIndex(role => role.NormalizedName).IsUnique();
+                entity.HasData(
+                    new IdentityRole { Id = "role-administrador", Name = DkRoles.Administrador, NormalizedName = "ADMINISTRADOR", ConcurrencyStamp = "role-administrador" },
+                    new IdentityRole { Id = "role-empleado", Name = "Empleado", NormalizedName = "EMPLEADO", ConcurrencyStamp = "role-empleado" });
+            });
+            modelBuilder.Entity<IdentityUserRole<string>>().ToTable("AspNetUserRoles").HasKey(link => new { link.UserId, link.RoleId });
+
             if (Database.IsNpgsql())
             {
                 ConfigurePostgreSqlModel(modelBuilder);
@@ -109,6 +143,118 @@ namespace DkAssist.Infrastructure.Data
                 .WithMany()
                 .HasForeignKey(p => p.PedidoId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ApplicationUser>()
+                .HasOne(user => user.Negocio)
+                .WithMany()
+                .HasForeignKey(user => user.NegocioId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            ConfigureTenantEntity<Cliente>(modelBuilder);
+            ConfigureTenantEntity<Producto>(modelBuilder);
+            ConfigureTenantEntity<ProductoCaracteristica>(modelBuilder);
+            ConfigureTenantEntity<Proveedor>(modelBuilder);
+            ConfigureTenantEntity<Pedido>(modelBuilder);
+            ConfigureTenantEntity<PedidoItem>(modelBuilder);
+            ConfigureTenantEntity<Cotizacion>(modelBuilder);
+            ConfigureTenantEntity<CotizacionItem>(modelBuilder);
+            ConfigureTenantEntity<MovimientoStock>(modelBuilder);
+            ConfigureTenantEntity<Cita>(modelBuilder);
+            ConfigureTenantEntity<Pago>(modelBuilder);
+
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes()
+                .Where(type => typeof(ITenantEntity).IsAssignableFrom(type.ClrType)))
+            {
+                modelBuilder.Entity(entityType.ClrType).HasQueryFilter(CreateTenantFilter(entityType.ClrType));
+            }
+        }
+
+        public override int SaveChanges(bool acceptAllChangesOnSuccess)
+        {
+            AssignNegocioId();
+            ValidateTenantReferences();
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+
+        public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+        {
+            AssignNegocioId();
+            ValidateTenantReferences();
+            return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        private void AssignNegocioId()
+        {
+            if (NegocioId == 0)
+            {
+                return;
+            }
+
+            foreach (var entry in ChangeTracker.Entries<ITenantEntity>().Where(entry => entry.State == EntityState.Added))
+            {
+                entry.Entity.NegocioId = NegocioId;
+            }
+
+            foreach (var entry in ChangeTracker.Entries<ITenantEntity>().Where(entry => entry.State == EntityState.Modified))
+            {
+                if (entry.Entity.NegocioId != NegocioId)
+                {
+                    throw new InvalidOperationException("No se puede cambiar el negocio de una entidad existente.");
+                }
+            }
+        }
+
+        private void ValidateTenantReferences()
+        {
+            foreach (var entry in ChangeTracker.Entries<ITenantEntity>()
+                .Where(entry => entry.State is EntityState.Added or EntityState.Modified))
+            {
+                foreach (var foreignKey in entry.Metadata.GetForeignKeys()
+                    .Where(foreignKey => typeof(ITenantEntity).IsAssignableFrom(foreignKey.PrincipalEntityType.ClrType)))
+                {
+                    var foreignKeyValue = foreignKey.Properties[0].PropertyInfo?.GetValue(entry.Entity);
+                    if (foreignKeyValue is null || Equals(foreignKeyValue, 0)) continue;
+
+                    var principal = ChangeTracker.Entries()
+                        .FirstOrDefault(candidate => candidate.Metadata.ClrType == foreignKey.PrincipalEntityType.ClrType
+                            && Equals(foreignKey.PrincipalKey.Properties[0].PropertyInfo?.GetValue(candidate.Entity), foreignKeyValue));
+                    var principalNegocioId = principal?.Entity is ITenantEntity tenantEntity
+                        ? tenantEntity.NegocioId
+                        : GetNegocioId(foreignKey.PrincipalEntityType.ClrType, foreignKeyValue);
+
+                    if (principalNegocioId != entry.Entity.NegocioId)
+                    {
+                        throw new InvalidOperationException("Las referencias entre entidades deben pertenecer al mismo negocio.");
+                    }
+                }
+            }
+        }
+
+        private int GetNegocioId(Type entityType, object foreignKeyValue)
+        {
+            var entity = Find(entityType, foreignKeyValue);
+            return entity is ITenantEntity tenantEntity ? tenantEntity.NegocioId : -1;
+        }
+
+        private System.Linq.Expressions.LambdaExpression CreateTenantFilter(Type entityType)
+        {
+            var parameter = System.Linq.Expressions.Expression.Parameter(entityType, "entity");
+            var property = System.Linq.Expressions.Expression.Property(parameter, nameof(ITenantEntity.NegocioId));
+            var currentTenant = System.Linq.Expressions.Expression.Property(
+                System.Linq.Expressions.Expression.Constant(this), nameof(NegocioId));
+            return System.Linq.Expressions.Expression.Lambda(
+                System.Linq.Expressions.Expression.Equal(property, currentTenant), parameter);
+        }
+
+        private static void ConfigureTenantEntity<TEntity>(ModelBuilder modelBuilder)
+            where TEntity : class, ITenantEntity
+        {
+            modelBuilder.Entity<TEntity>()
+                .HasOne<Negocio>()
+                .WithMany()
+                .HasForeignKey(entity => entity.NegocioId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<TEntity>().HasIndex(entity => entity.NegocioId);
         }
 
         private static void ConfigurePostgreSqlModel(ModelBuilder modelBuilder)

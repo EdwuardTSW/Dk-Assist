@@ -1,4 +1,6 @@
 using DkAssist.Domain.Models;
+using DkAssist.Domain.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace DkAssist.Infrastructure.Data;
@@ -10,9 +12,39 @@ public static class DemoDataSeeder
 {
     private const string DemoEmailDomain = "demo.dkassist.local";
 
-    public static async Task SeedAsync(DkAssistDbContext context, CancellationToken cancellationToken = default)
+    public static async Task SeedAsync(
+        DkAssistDbContext context,
+        UserManager<ApplicationUser> userManager,
+        string demoBusinessName,
+        string demoAdminEmail,
+        string? demoAdminPassword,
+        CancellationToken cancellationToken = default)
     {
-        if (await context.Clientes.AnyAsync(c => c.Email.EndsWith(DemoEmailDomain), cancellationToken).ConfigureAwait(false))
+        if (string.IsNullOrWhiteSpace(demoAdminPassword))
+        {
+            throw new InvalidOperationException("Bootstrap:DemoAdminPassword debe configurarse para sembrar datos demo.");
+        }
+
+        var negocio = await context.Negocios.SingleOrDefaultAsync(n => n.Nombre == demoBusinessName, cancellationToken)
+            .ConfigureAwait(false);
+        if (negocio is null)
+        {
+            negocio = new Negocio { Nombre = demoBusinessName };
+            context.Negocios.Add(negocio);
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        var admin = await userManager.FindByEmailAsync(demoAdminEmail).ConfigureAwait(false);
+        if (admin is null)
+        {
+            admin = new ApplicationUser { UserName = demoAdminEmail, Email = demoAdminEmail, NegocioId = negocio.Id };
+            var result = await userManager.CreateAsync(admin, demoAdminPassword).ConfigureAwait(false);
+            if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+            result = await userManager.AddToRoleAsync(admin, DkRoles.Administrador).ConfigureAwait(false);
+            if (!result.Succeeded) throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
+        }
+
+        if (await context.Clientes.IgnoreQueryFilters().AnyAsync(c => c.Email.EndsWith(DemoEmailDomain), cancellationToken).ConfigureAwait(false))
         {
             return;
         }
@@ -47,6 +79,7 @@ public static class DemoDataSeeder
             new() { Nombre = "Audifonos Bluetooth", Descripcion = "Audifonos para llamadas y reuniones virtuales.", Precio = 2750m, Stock = 12, SKU = "DK-ELE-003", Categoria = ProductoCategoria.Electronica }
         };
 
+        foreach (var entity in clientes.Cast<ITenantEntity>().Concat(proveedores).Concat(productos)) entity.NegocioId = negocio.Id;
         context.Clientes.AddRange(clientes);
         context.Proveedores.AddRange(proveedores);
         context.Productos.AddRange(productos);
@@ -61,6 +94,11 @@ public static class DemoDataSeeder
             CrearPedido(clientes[4], startOfMonth.AddDays(23), startOfMonth.AddDays(27), "Pendiente", "Cliente solicitara factura fiscal", [(productos[6], 2), (productos[1], 2)])
         };
 
+        foreach (var pedido in pedidos)
+        {
+            pedido.NegocioId = negocio.Id;
+            foreach (var item in pedido.Items) item.NegocioId = negocio.Id;
+        }
         context.Pedidos.AddRange(pedidos);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
 
@@ -72,29 +110,46 @@ public static class DemoDataSeeder
             CrearCotizacion(clientes[4], startOfMonth.AddDays(20), "Vencida", "Cliente no confirmo dentro del plazo", [(productos[4], 3), (productos[5], 2)])
         };
 
+        foreach (var cotizacion in cotizaciones)
+        {
+            cotizacion.NegocioId = negocio.Id;
+            foreach (var item in cotizacion.Items) item.NegocioId = negocio.Id;
+        }
         context.Cotizaciones.AddRange(cotizaciones);
 
-        context.Pagos.AddRange(
+        var pagos = new[]
+        {
             new Pago { Pedido = pedidos[0], Monto = pedidos[0].Total, Metodo = "Tarjeta", Fecha = startOfMonth.AddDays(4).AddHours(3), Referencia = "DEMO-TAR-0001" },
             new Pago { Pedido = pedidos[1], Monto = 15000m, Metodo = "Transferencia", Fecha = startOfMonth.AddDays(9).AddHours(2), Referencia = "DEMO-TRF-0002" },
             new Pago { Pedido = pedidos[3], Monto = pedidos[3].Total, Metodo = "Transferencia", Fecha = startOfMonth.AddDays(19).AddHours(4), Referencia = "DEMO-TRF-0003" },
-            new Pago { Pedido = pedidos[4], Monto = 3000m, Metodo = "Efectivo", Fecha = startOfMonth.AddDays(24).AddHours(1), Referencia = "DEMO-EFE-0004" });
+            new Pago { Pedido = pedidos[4], Monto = 3000m, Metodo = "Efectivo", Fecha = startOfMonth.AddDays(24).AddHours(1), Referencia = "DEMO-EFE-0004" }
+        };
+        foreach (var pago in pagos) pago.NegocioId = negocio.Id;
+        context.Pagos.AddRange(pagos);
 
-        context.Citas.AddRange(
+        var citas = new[]
+        {
             new Cita { Cliente = clientes[0], FechaHora = startOfMonth.AddDays(5).AddHours(1), Tipo = "Seguimiento", Estado = "Completada", Notas = "Validar satisfaccion del primer pedido." },
             new Cita { Cliente = clientes[1], FechaHora = startOfMonth.AddDays(12).AddHours(2), Tipo = "Entrega", Estado = "Programada", Notas = "Coordinar entrega de laptop y audifonos." },
             new Cita { Cliente = clientes[2], FechaHora = startOfMonth.AddDays(18).AddHours(4), Tipo = "Instalacion", Estado = "Confirmada", Notas = "Revisar ubicacion de mobiliario." },
             new Cita { Cliente = clientes[3], FechaHora = now.AddDays(2).Date.AddHours(10), Tipo = "Reunion comercial", Estado = "Programada", Notas = "Presentar propuesta de ampliacion." },
-            new Cita { Cliente = clientes[4], FechaHora = now.AddDays(5).Date.AddHours(15), Tipo = "Cobro", Estado = "Programada", Notas = "Seguimiento a pago pendiente." });
+            new Cita { Cliente = clientes[4], FechaHora = now.AddDays(5).Date.AddHours(15), Tipo = "Cobro", Estado = "Programada", Notas = "Seguimiento a pago pendiente." }
+        };
+        foreach (var cita in citas) cita.NegocioId = negocio.Id;
+        context.Citas.AddRange(citas);
 
-        context.MovimientosStock.AddRange(
+        var movimientos = new[]
+        {
             new MovimientoStock { Producto = productos[0], Tipo = MovimientoStockTipo.Entrada, Cantidad = 10, Fecha = startOfMonth.AddDays(1), Motivo = "Inventario inicial del mes" },
             new MovimientoStock { Producto = productos[1], Tipo = MovimientoStockTipo.Entrada, Cantidad = 50, Fecha = startOfMonth.AddDays(1), Motivo = "Compra a proveedor" },
             new MovimientoStock { Producto = productos[2], Tipo = MovimientoStockTipo.Entrada, Cantidad = 12, Fecha = startOfMonth.AddDays(3), Motivo = "Reposicion de mobiliario" },
             new MovimientoStock { Producto = productos[0], Tipo = MovimientoStockTipo.Salida, Cantidad = 1, Fecha = startOfMonth.AddDays(8), Motivo = "Pedido Carlos Rivera" },
             new MovimientoStock { Producto = productos[1], Tipo = MovimientoStockTipo.Salida, Cantidad = 9, Fecha = startOfMonth.AddDays(18), Motivo = "Pedidos del mes" },
             new MovimientoStock { Producto = productos[3], Tipo = MovimientoStockTipo.Salida, Cantidad = 1, Fecha = startOfMonth.AddDays(13), Motivo = "Pedido Luz Fernandez" },
-            new MovimientoStock { Producto = productos[6], Tipo = MovimientoStockTipo.Salida, Cantidad = 3, Fecha = startOfMonth.AddDays(24), Motivo = "Pedidos pendientes" });
+            new MovimientoStock { Producto = productos[6], Tipo = MovimientoStockTipo.Salida, Cantidad = 3, Fecha = startOfMonth.AddDays(24), Motivo = "Pedidos pendientes" }
+        };
+        foreach (var movimiento in movimientos) movimiento.NegocioId = negocio.Id;
+        context.MovimientosStock.AddRange(movimientos);
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }

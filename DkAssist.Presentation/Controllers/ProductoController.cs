@@ -2,6 +2,8 @@ using DkAssist.Application.Services;
 using DkAssist.Domain.Models;
 using DkAssist.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using DkAssist.Presentation.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace DkAssist.Presentation.Controllers
@@ -9,6 +11,7 @@ namespace DkAssist.Presentation.Controllers
     /// <summary>
     /// Endpoints CRUD para el módulo Productos.
     /// </summary>
+    [Authorize(Policy = DkPolicies.Empleado)]
     public class ProductoController(
         ProductoService service,
         IWebHostEnvironment env,

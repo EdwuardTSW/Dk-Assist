@@ -16,7 +16,7 @@ namespace DkAssist.Infrastructure.Repositories
 
         /// <inheritdoc/>
         public async Task<Proveedor?> ObtenerPorIdAsync(int id) =>
-            await context.Proveedores.FindAsync(id).ConfigureAwait(false);
+            await context.Proveedores.FirstOrDefaultAsync(proveedor => proveedor.Id == id).ConfigureAwait(false);
 
         /// <inheritdoc/>
         public async Task AgregarAsync(Proveedor proveedor)
@@ -28,14 +28,18 @@ namespace DkAssist.Infrastructure.Repositories
         /// <inheritdoc/>
         public async Task ActualizarAsync(Proveedor proveedor)
         {
-            context.Proveedores.Update(proveedor);
+            var existing = await context.Proveedores.FirstOrDefaultAsync(item => item.Id == proveedor.Id).ConfigureAwait(false);
+            if (existing is null) return;
+
+            context.Entry(existing).CurrentValues.SetValues(proveedor);
+            context.Entry(existing).Property(item => item.NegocioId).IsModified = false;
             await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
         /// <inheritdoc/>
         public async Task EliminarAsync(int id)
         {
-            var entity = await context.Proveedores.FindAsync(id).ConfigureAwait(false);
+            var entity = await context.Proveedores.FirstOrDefaultAsync(proveedor => proveedor.Id == id).ConfigureAwait(false);
             if (entity is null) return;
 
             context.Proveedores.Remove(entity);

@@ -45,14 +45,18 @@ namespace DkAssist.Infrastructure.Repositories
         /// <inheritdoc/>
         public async Task ActualizarAsync(Pago pago)
         {
-            context.Pagos.Update(pago);
+            var existing = await context.Pagos.FirstOrDefaultAsync(item => item.Id == pago.Id).ConfigureAwait(false);
+            if (existing is null) return;
+
+            context.Entry(existing).CurrentValues.SetValues(pago);
+            context.Entry(existing).Property(item => item.NegocioId).IsModified = false;
             await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
         /// <inheritdoc/>
         public async Task EliminarAsync(int id)
         {
-            var entity = await context.Pagos.FindAsync(id).ConfigureAwait(false);
+            var entity = await context.Pagos.FirstOrDefaultAsync(pago => pago.Id == id).ConfigureAwait(false);
             if (entity is null) return;
 
             context.Pagos.Remove(entity);
